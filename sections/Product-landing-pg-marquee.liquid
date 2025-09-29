@@ -1,0 +1,114 @@
+{{ 'landing-page-marquee.css' | asset_url | stylesheet_tag }}
+
+<div class="Nobl-cst-marq-wrapper" style="background-color: {{ section.settings.background_color }};">
+  <div class="Nobl-cst-marq-container">
+    <div class="Nobl-cst-marq-track" 
+         style="animation-duration: {{ section.settings.speed }}s; 
+                font-size: {{ section.settings.font_size_desktop }}px;">
+      <div class="Nobl-cst-marq-content">
+        {% for block in section.blocks %}
+          <span class="Nobl-cst-marq-text">{{ block.settings.text }}</span>
+          <span class="Nobl-cst-marq-separator">|</span>
+        {% endfor %}
+      </div>
+      <!-- Duplicate content for seamless loop -->
+      <div class="Nobl-cst-marq-content">
+        {% for block in section.blocks %}
+          <span class="Nobl-cst-marq-text">{{ block.settings.text }}</span>
+          <span class="Nobl-cst-marq-separator">|</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+
+{% schema %}
+{
+  "name": "Landing Page Marquee",
+  "tag": "section",
+  "class": "Nobl-cst-marq-section",
+  "settings": [
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "min": 5,
+      "max": 100,
+      "step": 5,
+      "label": "Animation Speed (seconds)",
+      "info": "Lower values = faster movement",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "font_size_desktop",
+      "min": 12,
+      "max": 72,
+      "step": 2,
+      "label": "Desktop Font Size (px)",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "font_size_mobile",
+      "min": 10,
+      "max": 48,
+      "step": 2,
+      "label": "Mobile Font Size (px)",
+      "default": 18
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text_block",
+      "name": "Text Block",
+      "limit": 20,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Your text here"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Landing Page Marquee",
+      "blocks": [
+        {
+          "type": "text_block",
+          "settings": {
+            "text": "Welcome to our store"
+          }
+        },
+        {
+          "type": "text_block",
+          "settings": {
+            "text": "Free shipping worldwide"
+          }
+        },
+        {
+          "type": "text_block",
+          "settings": {
+            "text": "24/7 customer support"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

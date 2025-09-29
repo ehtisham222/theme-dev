@@ -1,0 +1,153 @@
+.Nobl-eng-wrapper {
+    width: 100%;
+    font-family: 'Roboto', sans-serif;
+  }
+  
+  .Nobl-eng-header {
+    text-align: left;
+    margin-bottom: 40px;
+  }
+  
+  .Nobl-eng-main-heading {
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 1.2;
+    margin: 0 0 16px 0;
+    font-family: 'Roboto', sans-serif;
+    margin-bottom: 5px !important;
+  }
+  
+  .Nobl-eng-main-subheading {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.4;
+    margin: 0;
+    opacity: 0.8;
+    font-family: 'Roboto', sans-serif;
+  }
+  
+  .Nobl-eng-features-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    justify-content: center;
+  }
+  
+  .Nobl-eng-feature-item {
+    border-radius: 6.5px;
+    border: 0.65px solid rgba(0, 0, 0, 0.25);
+    background: #F7F7F7;
+    width: calc(25% - 30px);
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    min-width: 250px;
+  }
+  
+  .Nobl-eng-icon {
+    
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 60px;
+    height: 60px;
+        align-items: end;
+  }
+
+  
+  .Nobl-eng-icon img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  
+  .Nobl-eng-feature-heading {
+    font-size: 16.2px;
+    font-style: normal;
+    font-weight: 450;
+    line-height: 23.4px;
+    padding: 13px 0px 10px;
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    letter-Spacing: normal;
+  }
+  
+  .Nobl-eng-feature-description {
+    font-size: 15.6px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20.8px;
+    margin: 0;
+    letter-Spacing: normal;
+    font-family: 'Roboto', sans-serif;
+  }
+  
+  /* Tablet Styles */
+  @media (max-width: 1024px) {
+    .Nobl-eng-features-grid {
+          display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    }
+    
+    .Nobl-eng-feature-item {
+      width: calc(50% - 15px);
+      padding-left: 10px;
+    padding-right: 10px;
+
+    }
+    
+    .Nobl-eng-main-heading {
+      font-size: 36px;
+              letter-spacing: -1px;
+    }
+    
+    .Nobl-eng-main-subheading {
+      font-size: 16px;
+    }
+  }
+  
+  /* Mobile Styles */
+  @media (max-width: 768px) {
+    .Nobl-eng-header {
+      margin-bottom: 30px;
+    }
+    
+    .Nobl-eng-main-heading {
+      font-size: 28px;
+    }
+    
+    .Nobl-eng-main-subheading {
+      font-size: 14px;
+    }
+    
+    .Nobl-eng-features-grid {
+      gap: 20px;
+      flex-direction: column;
+    }
+    
+    .Nobl-eng-feature-item {
+      width: 100%;
+     
+      min-width: unset;
+    }
+    
+    .Nobl-eng-icon {
+      width: 50px;
+      height: 50px;
+      
+    }
+    
+    .Nobl-eng-feature-heading {
+      font-size: 14px;
+      line-height: 18px;
+      padding: 10px 0px 8px;
+    }
+    
+    .Nobl-eng-feature-description {
+      font-size: 12px;
+      line-height: 16px;
+    }
+  }

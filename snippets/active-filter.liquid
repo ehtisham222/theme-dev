@@ -1,0 +1,87 @@
+{%- comment -%}
+Active filters display snippet
+Accepts:
+- results: {Object} Collection or Search object
+- filter_type: {String} Type of filter (vertical, horizontal, drawer)
+{%- endcomment -%}
+{{ 'active-filter.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  if results.url
+    assign results_url = results.url
+  else
+    assign terms = results.terms | escape
+    assign results_url = '?q=' | append: terms | append: '&options%5Bprefix%5D=last&sort_by=' | append: results.sort_by
+  endif
+
+  # Count active filters
+  assign active_filter_count = 0
+  assign has_stock_filter = false
+  assign has_price_filter = false
+-%}
+
+<div class="active-facets active-facets-desktop">
+  <div class="active-filters-row">
+
+    {%- comment -%} First: Check for In Stock filter {%- endcomment -%}
+    {%- for filter in results.filters -%}
+      {%- for value in filter.active_values -%}
+        {%- if value.label == 'In stock' -%}
+          {%- assign has_stock_filter = true -%}
+          {%- assign active_filter_count = active_filter_count | plus: 1 -%}
+          <facet-remove class="active-filter-item">
+            <a href="{{ value.url_to_remove }}" class="active-facets__button active-facets__button--rectangle">
+              <span class="active-facets__button-inner">
+                <span class="close-icon">×</span>
+                In Stock
+              </span>
+            </a>
+          </facet-remove>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endfor -%}
+
+    {%- comment -%} Second: Check for Price Range filter {%- endcomment -%}
+    {%- for filter in results.filters -%}
+      {% if filter.type == 'price_range' %}
+        {% assign min = filter.min_value.value %}
+        {% assign max = filter.max_value.value %}
+        {% assign has_min = false %}
+        {% assign has_max = false %}
+
+        {% if min != null and min > 0 %}
+          {% assign has_min = true %}
+        {% endif %}
+
+        {% if max != null and max < filter.range_max %}
+          {% assign has_max = true %}
+        {% endif %}
+
+        {% if has_min or has_max %}
+          {% assign has_price_filter = true %}
+          {% assign active_filter_count = active_filter_count | plus: 1 %}
+          <facet-remove class="active-filter-item">
+            <a href="{{ filter.url_to_remove }}" class="active-facets__button active-facets__button--rectangle">
+              <span class="active-facets__button-inner">
+                <span class="close-icon">×</span>
+                {{ min | default: 0 | money }} - {{ max | default: filter.range_max | money }}
+              </span>
+            </a>
+          </facet-remove>
+        {% endif %}
+      {% endif %}
+    {%- endfor -%}
+
+    {%- comment -%} Third: Clear All (only show when both filters are active) {%- endcomment -%}
+    {%- if has_stock_filter or has_price_filter -%}
+      <facet-remove class="active-filter-item clear-all-item">
+        <a href="{{ results_url }}" class="active-facets__button active-facets__button--clear-all">
+          <span class="active-facets__button-inner">
+            Clear All
+          </span>
+        </a>
+      </facet-remove>
+    {%- endif -%}
+
+  </div>
+</div>

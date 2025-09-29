@@ -1,0 +1,130 @@
+
+{%- comment -%}
+OPTIMIZED CART UPSELL SECTION - PERFORMANCE IMPROVEMENTS
+{%- endcomment -%}
+{%- comment -%} 2. OPTIMIZED LOGIC - PRE-CALCULATE VALUES {%- endcomment -%}
+{%- assign upsell_products = section.settings.products -%}
+{%- assign available_upsell_count = 0 -%}
+{%- assign cart_product_ids = cart.items | map: 'product' | map: 'id' -%}
+{%- comment -%} 3. OPTIMIZED AVAILABILITY CHECK {%- endcomment -%}
+{%- assign display_upsell = false -%}
+{%- assign displayed_product_count = 0 -%}
+{%- assign valid_upsell_products = '' | split: ',' -%}
+{%- for cart_item in cart.items -%}
+  {%- assign upsell_products_list = cart_item.product.metafields.custom.cart_upsell_products.value -%}
+  {%- for upsell_product in upsell_products_list -%}
+    {%- if upsell_product.available -%}
+      {%- assign product_id_str = upsell_product.id | string -%}
+      {%- unless cart_product_ids contains product_id_str -%}
+        {%- assign valid_upsell_products = valid_upsell_products | concat: upsell_product -%}
+        {%- assign displayed_product_count = displayed_product_count | plus: 1 -%}
+        {%- assign display_upsell = true -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- comment -%} 4. ONLY RENDER IF PRODUCTS EXIST {%- endcomment -%}
+{%- if display_upsell and displayed_product_count > 0 -%}
+<div class="cart-recommendations-container" lang="{{ request.locale }}">
+  <div class="cart-drawer__recommendations car-drawer-recommendation-carousel {% if cart.item_count == 1 %}one-item-left{% endif %}" id="recommendations-section">
+    <h4 class="picked-for-you-title">{{ settings.recommendations_title }}</h4>
+    <div class="cart-upsell-carousel-wrapper">
+      <scroll-carousel class="cart-upsell-carousel" id="carousel" role="region">
+        
+        {%- comment -%} 5. SIMPLIFIED PRODUCT LOOP WITH DEDUPLICATION {%- endcomment -%}
+        {%- assign displayed_product_ids = '' | split: ',' -%}
+        {%- assign upsell_count = 0 -%}
+        {%- assign max_products = 20 -%}{%- comment -%} Limit to 8 products for performance {%- endcomment -%}
+        {%- for cart_item in cart.items -%}
+          {%- assign upsell_products_list = cart_item.product.metafields.custom.cart_upsell_products.value -%}
+          {%- for upsell_product in upsell_products_list -%}
+            {%- if upsell_count >= max_products -%}{%- break -%}{%- endif -%}
+            
+            {%- assign product = upsell_product -%}
+            {%- assign product_id_str = product.id | string -%}
+            
+            {%- comment -%} 6. QUICK ELIGIBILITY CHECK {%- endcomment -%}
+            {%- assign product_in_cart = false -%}
+            {%- assign product_already_displayed = false -%}
+            
+            {%- if cart_product_ids contains product_id_str -%}
+              {%- assign product_in_cart = true -%}
+            {%- endif -%}
+            
+            {%- if displayed_product_ids contains product_id_str -%}
+              {%- assign product_already_displayed = true -%}
+            {%- endif -%}
+            
+            {%- if product.available and product_in_cart == false and product_already_displayed == false -%}
+              
+              {%- assign displayed_product_ids = displayed_product_ids | append: product_id_str | append: ',' -%}
+              {%- assign product_form_id = 'product-form-' | append: product.id | append: '-' | append: section.id -%}
+              <div class="upsell_product" id="upsell-product-{{ product.id }}">
+                <div class="line-item">
+                  
+                  {%- comment -%} 7. OPTIMIZED MEDIA FILTERING - PRESERVE VARIANT FUNCTIONALITY {%- endcomment -%}
+                  {%- assign default_media = product.selected_or_first_available_variant.featured_media | default: product.featured_media -%}
+                  {%- assign filtered_indexes = '' | split: ',' -%}
+                  {%- if product.variants.size > 1 -%}
+                    {%- for media in product.media -%}
+                      {%- if media.alt contains '#' and media.alt != product.title -%}
+                        {%- assign alt_parts = media.alt | split: '#' -%}
+                        {%- assign media_group_parts = alt_parts.last | split: '_' -%}
+                        {%- assign option = product.options_by_name[media_group_parts.first] -%}
+                        {%- if option -%}
+                          {%- assign option_value = option.selected_value | downcase | replace: '*', '' -%}
+                          {%- assign downcase_group_value = media_group_parts.last | strip | downcase -%}
+                          {%- if option_value != downcase_group_value and media != default_media -%}
+                            {%- assign filtered_indexes = filtered_indexes | append: media.position | append: ',' -%}
+                          {%- endif -%}
+                        {%- endif -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- endif -%}
+
+                  {% render 'upsell-card-product',
+                    card_product: product,
+                    media_aspect_ratio: section.settings.image_ratio,
+                    image_shape: section.settings.image_shape,
+                    show_secondary_image: section.settings.show_secondary_image,
+                    show_vendor: section.settings.show_vendor,
+                    show_rating: section.settings.show_rating,
+                    skip_styles: false,
+                    section_id: section.id,
+                    quick_add: true
+                  %}
+
+                  
+                </div>
+              </div>
+              
+              {%- assign upsell_count = upsell_count | plus: 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      </scroll-carousel>
+      
+      {%- comment -%} 17. CONDITIONAL CAROUSEL ARROWS {%- endcomment -%}
+      {%- if upsell_count > 1 -%}
+        <button is="carousel-prev-button" type="button" class="cart-upsell_button carousel-arrows-upsell prev-next-button prev-next-button--prev circle-button hover:animate-icon-inline" aria-controls="carousel" disabled>
+          <span class="svg-wrapper">
+            {{- 'icon-caret.svg' | inline_asset_content -}}
+          </span>
+        </button>
+        <button is="carousel-next-button" type="button" class="cart-upsell_button carousel-arrows-upsell prev-next-button prev-next-button--next circle-button hover:animate-icon-inline" aria-controls="carousel">
+          <span class="svg-wrapper">
+            {{- 'icon-caret.svg' | inline_asset_content -}}
+          </span>
+        </button>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+{%- comment -%} 18. PERFORMANCE MONITORING SCRIPT {%- endcomment -%}
+<script>
+  // Optional: Monitor upsell rendering performance
+  if (typeof performance !== 'undefined' && performance.mark) {
+    performance.mark('upsell-render-complete');
+  }
+</script>
+{%- endif -%}

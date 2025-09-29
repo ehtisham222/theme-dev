@@ -1,0 +1,95 @@
+/* Quote Section Styles */
+.nobl-quote-section {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+
+.nobl-quote {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.nobl-quote__wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+/* Content alignment */
+.nobl-quote__wrapper--left {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.nobl-quote__wrapper--center {
+  align-items: center;
+  text-align: center;
+}
+
+.nobl-quote__wrapper--right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.nobl-quote__content-container {
+  max-width: 900px;
+}
+
+/* Quote elements */
+.nobl-quote__heading {
+  margin: 0 0 1.5rem;
+  font-weight: var(--heading-weight, 600);
+  line-height: 1.3;
+  color: var(--heading-color);
+  font-size: var(--heading-size-desktop);
+}
+
+.nobl-quote__text {
+  margin-bottom: 1.25rem;
+  font-size: var(--text-size-desktop, 18px);
+  font-weight: var(--text-weight, 400);
+  line-height: 1.6;
+  color: var(--text-color);
+}
+
+.nobl-quote__subtext {
+  margin-top: 1rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  opacity: 0.85;
+  color: var(--subtext-color);
+}
+
+/* Responsive */
+@media screen and (max-width: 989px) {
+  .nobl-quote__wrapper {
+    padding: 1.5rem 1rem;
+  }
+  
+  .nobl-quote__heading {
+    margin-bottom: 1.25rem;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .nobl-quote__wrapper {
+    padding: 1.25rem 1.3rem;
+  }
+  
+  .nobl-quote__heading {
+    margin-bottom: 1rem;
+    font-size: var(--heading-size-mobile);
+  }
+  
+  .nobl-quote__text {
+    margin-bottom: 1rem;
+    font-size: var(--text-size-mobile, 16px);
+  }
+}

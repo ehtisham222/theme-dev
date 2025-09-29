@@ -1,0 +1,274 @@
+/* Banner Section Styles */
+.nobl-banner-section {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+
+.nobl-banner-section .nobl-banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Banner Media */
+.nobl-banner-section .nobl-banner__media {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.nobl-banner-section .nobl-banner__media img,
+.nobl-banner-section .nobl-banner__media svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Desktop and Mobile Image Control */
+.nobl-banner-section .desktop-only {
+  display: none;
+}
+
+.nobl-banner-section .mobile-only {
+  display: block;
+}
+
+@media screen and (min-width: 750px) {
+  .nobl-banner-section .desktop-only {
+    display: block;
+  }
+  
+  .nobl-banner-section .mobile-only {
+    display: none !important;
+  }
+}
+
+/* Banner Content */
+.nobl-banner-section .nobl-banner__content {
+  position: absolute;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  padding: 2rem;
+  z-index: 2;
+}
+
+.nobl-banner-section .nobl-banner__content-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  max-width: 600px;
+  padding: 2rem;
+  background-color: rgba(var(--color-foreground), 0.04);
+  border-radius: 8px;
+}
+.nobl-banner--desktop-transparent .nobl-banner__content-inner {
+  background-color: transparent;
+}
+/* Preset Positions */
+.nobl-banner-section .nobl-banner__content--top-left {
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.nobl-banner-section .nobl-banner__content--top-center {
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.nobl-banner-section .nobl-banner__content--top-right {
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+
+.nobl-banner-section .nobl-banner__content--middle-left {
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.nobl-banner-section .nobl-banner__content--middle-center {
+  align-items: center;
+  justify-content: center;
+}
+
+.nobl-banner-section .nobl-banner__content--middle-right {
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.nobl-banner-section .nobl-banner--adapt {
+  height: auto !important;
+}
+
+.nobl-banner-section .nobl-banner__content--bottom-left {
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+
+.nobl-banner-section .nobl-banner__content--bottom-center {
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.nobl-banner-section .nobl-banner__content--bottom-right {
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+/* Custom Position */
+.nobl-banner-section .nobl-banner__content--custom {
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+/* Text Alignment */
+.nobl-banner-section .nobl-banner__content--left .nobl-banner__content-inner {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.nobl-banner-section .nobl-banner__content--center .nobl-banner__content-inner {
+  align-items: center;
+  text-align: center;
+}
+
+.nobl-banner-section .nobl-banner__content--right .nobl-banner__content-inner {
+  align-items: flex-end;
+  text-align: right;
+}
+
+/* Banner Elements */
+.nobl-banner-section .nobl-banner__preheading {
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.nobl-banner-section .nobl-banner__preheading--small {
+  font-size: 0.75rem;
+}
+
+.nobl-banner-section .nobl-banner__preheading--normal {
+  font-size: 0.875rem;
+}
+
+.nobl-banner-section .nobl-banner__preheading--large {
+  font-size: 1rem;
+}
+
+.nobl-banner-section .nobl-banner__heading {
+  margin: 0 0 1.25rem;
+  line-height: 1.2;
+}
+
+.nobl-banner-section .nobl-custom-sized-heading {
+  font-size: var(--heading-size-desktop);
+}
+
+.nobl-banner-section .nobl-banner__text {
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+.nobl-banner-section .nobl-banner__buttons {
+  display: flex;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.nobl-banner__buttons .button{
+  font-size:16px;
+  letter-spacing:2.88px;
+}
+
+.nobl-banner__buttons .button:after, .nobl-banner__buttons .button:before{
+  content:unset;
+}
+/* Responsive */
+@media screen and (max-width: 989px) {
+  .nobl-banner-section .nobl-banner__content-inner {
+    padding: 1.5rem;
+  }
+  
+  .nobl-banner-section .nobl-custom-sized-heading {
+    font-size: var(--heading-size-mobile);
+  }
+ 
+}
+
+@media screen and (max-width: 749px) {
+  .nobl-banner__buttons.hide--mobile-btn{
+    display: none;
+  }
+  .mobile--gradiant--top{
+    background-image: linear-gradient(185.94deg, var(--gradiant-color) 24.81%, rgba(69, 78, 95, 0) 67.17%);
+  }
+  .mobile--gradiant--bottom{
+    background-image:linear-gradient(0deg,var(--gradiant-color), #054b4800);
+  }
+  .nobl-banner__text p {
+    margin: 10px 0 0;
+  }
+  /* Text Alignment */
+  .nobl-banner-section .nobl-banner_content-mb--left .nobl-banner__content-inner {
+    align-items: flex-start;
+    text-align: left;
+  }
+  
+  .nobl-banner-section .nobl-banner_content-mb--center .nobl-banner__content-inner {
+    align-items: center;
+    text-align: center;
+  }
+  
+  .nobl-banner-section .nobl-banner_content-mb--right .nobl-banner__content-inner {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .nobl-banner-section .nobl-banner__content {
+    padding: 1rem;
+  }
+  
+  .nobl-banner-section .nobl-banner__content-inner {
+    padding: 1.25rem;
+  }
+  
+  .nobl-banner-section .nobl-banner--mobile-bottom .nobl-banner__content {
+    position: relative;
+    height: auto;
+    background-color: rgb(var(--color-background));
+  }
+  
+  .nobl-banner-section .nobl-banner--mobile-bottom .nobl-banner__media {
+    position: relative;
+    height: 60vh;
+  }
+  
+  .nobl-banner-section .nobl-banner--stacked .nobl-banner__content-inner {
+    background-color: transparent;
+    backdrop-filter: none;
+  }
+  
+  .nobl-banner-section .nobl-banner__preheading {
+    margin-bottom: 0.35rem;
+  }
+  
+  .nobl-banner-section .nobl-banner__heading {
+    margin-bottom: 0.75rem;
+  }
+  
+  .nobl-banner-section .nobl-banner__text {
+    margin-bottom: 1rem;
+    font-size: 14px;
+    max-width: 81%;
+  }
+}

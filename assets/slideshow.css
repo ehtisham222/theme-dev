@@ -1,0 +1,216 @@
+.banner__buttons .button,
+.banner__buttons .button:after {
+    border-radius: 60px;
+}
+
+.slideshow__text.banner__box,
+.slideshow__text.banner__box .banner__heading {
+    background-color: transparent;
+    color: #fff;
+}
+
+.banner__box .button_.button--secondary {
+    position: relative;
+    display: inline-block;
+    color: white;
+    outline: 1px solid white;
+    background-color: transparent;
+    padding: 8px 30px;
+    font-size: 15px;
+    letter-spacing: 2px;
+    overflow: hidden;
+    z-index: 1;
+    transition: color 0.3s ease;
+    border-radius: 60px;
+    text-decoration: none;
+}
+
+.banner__box .button_.button--secondary::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: white;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.4s ease, transform-origin 0s;
+    z-index: -1;
+}
+
+.banner__box .button_.button--secondary:hover::before {
+    transform: scaleX(1);
+    transform-origin: left;
+    /* expands from left */
+}
+
+.banner__box .button_.button--secondary:hover {
+    color: black;
+}
+
+@media screen and (min-width: 750px) {
+    .slideshow-component{
+        max-height:65px;
+        height:100%
+    }
+
+    /* .banner--medium:not(.banner--adapt) {
+            min-height: 86rem;
+        } */
+    slideshow-component:not(.page-width) .slider-buttons {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+    }
+
+    .slider-counter__link--active.slider-counter__link--dots .dot {
+        background-color: #fff !important;
+    }
+
+    .slideshow__controls .slider-button {
+        display: none;
+    }
+
+    .slideshow__media .desktop__image {
+        display: block !important;
+    }
+
+    .slideshow__media .mobile__image {
+        display: none !important;
+    }
+
+    .banner--extra_small:not(.banner--adapt) {
+        min-height: 30rem;
+    }
+
+    .banner--fit_screen:not(.banner--adapt) {
+        min-height: 98rem;
+    }
+}
+
+@media screen and (max-width: 749px) {
+    .slideshow__media .desktop__image {
+        display: none !important;
+    }
+
+    .slideshow__media .mobile__image {
+        display: block !important;
+    }
+
+    .banner--medium.banner--mobile-bottom:not(.banner--adapt) .banner__media {
+        height: 70rem;
+    }
+
+    .banner__content {
+        padding: 5rem;
+    }
+    html#us .banner__box{
+        text-align:left !important;
+        align-items: flex-start;
+    }
+    .mobile-banner__content--top-left {
+        align-items: flex-start;
+        justify-content: flex-start;
+    }
+
+    .mobile-banner__content--top-center {
+        align-items: flex-start;
+        justify-content: center;
+    }
+
+    .mobile-banner__content--top-right {
+        align-items: flex-start;
+        justify-content: flex-end;
+    }
+
+    .mobile-banner__content--middle-left {
+        align-items: center;
+        justify-content: flex-start;
+    }
+
+    .mobile-banner__content--middle-center {
+        align-items: center;
+        justify-content: center;
+    }
+
+    .mobile-banner__content--middle-right {
+        align-items: center;
+        justify-content: flex-end;
+    }
+
+    .mobile-banner__content--bottom-left {
+        align-items: flex-end;
+        justify-content: flex-start;
+    }
+
+    .mobile-banner__content--bottom-center {
+        align-items: flex-end;
+        justify-content: center;
+    }
+
+    .mobile-banner__content--bottom-right {
+        align-items: flex-end;
+        justify-content: flex-end;
+    }
+
+    .banner--extra_small:not(.banner--mobile-bottom):not(.banner--adapt) .banner__content {
+        min-height: 20rem;
+    }
+
+    .banner--fit_screen:not(.banner--mobile-bottom):not(.banner--adapt) .banner__content {
+        min-height: 90rem;
+    }
+
+    .slideshow__media.banner__media.media {
+        /* position: absolute;
+        height: 100% !important; */
+    }
+    .banner--adapt, .banner--adapt_image.banner--mobile-bottom .banner__media:not(.placeholder) {
+        height: 60rem;
+    }
+    .banner--mobile-bottom:not(.banner--stacked) .banner__content {
+        position: absolute !important;
+    }
+    .slideshow__controls.slider-buttons {
+        display: none;
+    }
+}
+
+/* disable the drag from mobile when there is a single slide */
+/* Mobile specific fix */
+@media screen and (max-width: 749px) {
+  .slider.slider--mobile[data-slide-count="1"] {
+    overflow-x: hidden !important;
+    scroll-snap-type: none !important;
+    -webkit-overflow-scrolling: auto !important;
+  }
+  
+  /* Ensure single slide takes full width and doesn't move */
+  .slider.slider--mobile[data-slide-count="1"] .slider__slide {
+    flex-shrink: 0;
+    width: 100% !important;
+    margin-right: 0 !important;
+  }
+/* Fix for single slide overscroll behavior */
+.slideshow.slider[data-slide-count="1"],
+.slideshow.slider--everywhere[data-slide-count="1"] {
+  overflow-x: hidden !important;
+  scroll-snap-type: none !important;
+  -webkit-overflow-scrolling: auto !important;
+}
+
+.slideshow.slider[data-slide-count="1"] .slider__slide,
+.slideshow.slider--everywhere[data-slide-count="1"] .slider__slide {
+  scroll-snap-align: none !important;
+}
+
+/* Alternative approach using CSS-only detection */
+.slideshow.slider .slider__slide:first-child:last-child {
+  scroll-snap-align: none !important;
+}
+
+.slideshow.slider:has(.slider__slide:first-child:last-child) {
+  overflow-x: hidden !important;
+  scroll-snap-type: none !important;
+  -webkit-overflow-scrolling: auto !important;
+}
+
+}

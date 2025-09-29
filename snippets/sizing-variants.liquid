@@ -1,0 +1,76 @@
+{{ 'sizing-variants.css' | asset_url | stylesheet_tag }}
+
+<div class="sizing-variants" style="--margin-bottom: {{ block.settings.margin_bottom }}px;">
+    {% if block.settings.variant_title != blank or block.settings.compare_size_text != blank %}
+        <div class="sizing-variants__header">
+            {% if block.settings.variant_title != blank %}
+                <p class="sizing-variants__title">{{ block.settings.variant_title }}</p>
+            {% endif %}
+            {% if block.settings.compare_size_text != blank and block.settings.compare_size_link != blank %}
+                <a href="{{ block.settings.compare_size_link }}" class="sizing-variants__compare-link">
+                    {{ block.settings.compare_size_text }}
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+    
+    <div class="sizing-variants__options">
+        <ul class="sizing-variants__list">
+            {% if block.settings.item_one != blank %}
+                {% assign clean_url_one = block.settings.item_one_url | split: '?' | first %}
+                <li class="sizing-variants__item {% if request.path == clean_url_one %}sizing-variants__item--selected{% endif %}" 
+                    data-tab-url="{{ clean_url_one }}" 
+                    data-request-path="{{ request.path }}">
+                    <a href="{{ block.settings.item_one_url }}" class="sizing-variants__link">
+                        {{ block.settings.item_one }}
+                    </a>
+                </li>
+            {% endif %}
+
+            {% if block.settings.item_two != blank %}
+                {% assign clean_url_two = block.settings.item_two_url | split: '?' | first %}
+                <li class="sizing-variants__item {% if request.path == clean_url_two %}sizing-variants__item--selected{% endif %}" 
+                    data-tab-url="{{ clean_url_two }}" 
+                    data-request-path="{{ request.path }}">
+                    <a href="{{ block.settings.item_two_url }}" class="sizing-variants__link">
+                        {{ block.settings.item_two }}
+                    </a>
+                </li>
+            {% endif %}
+
+            {% if block.settings.item_three != blank %}
+                {% assign clean_url_three = block.settings.item_three_url | split: '?' | first %}
+                <li class="sizing-variants__item sizing-variants__item--tagged {% if request.path == clean_url_three %}sizing-variants__item--selected{% endif %}" 
+                    data-tab-url="{{ clean_url_three }}" 
+                    data-request-path="{{ request.path }}">
+                    {% if block.settings.show_most_popular %}
+                        <span class="sizing-variants__tag sizing-variants__tag--popular" 
+                              style="background-color: {{ block.settings.popular_tag_bg | default: '#f0b324' }}; color: {{ block.settings.popular_tag_text | default: '#ffffff' }};">
+                            {{ block.settings.popular_tag_text | default: 'Most popular' }}
+                        </span>
+                    {% endif %}
+                    <a href="{{ block.settings.item_three_url }}" class="sizing-variants__link">
+                        {{ block.settings.item_three }}
+                    </a>
+                </li>
+            {% endif %}
+
+            {% if block.settings.item_four != blank %}
+                {% assign clean_url_four = block.settings.item_four_url | split: '?' | first %}
+                <li class="sizing-variants__item sizing-variants__item--tagged {% if request.path == clean_url_four %}sizing-variants__item--selected{% endif %}" 
+                    data-tab-url="{{ clean_url_four }}" 
+                    data-request-path="{{ request.path }}">
+                    {% if block.settings.show_best_value %}
+                        <span class="sizing-variants__tag sizing-variants__tag--value" 
+                              style="background-color: {{ block.settings.value_tag_bg | default: '#054b48' }}; color: {{ block.settings.value_tag_text | default: '#ffffff' }};">
+                            {{ block.settings.value_tag_text | default: 'Best value' }}
+                        </span>
+                    {% endif %}
+                    <a href="{{ block.settings.item_four_url }}" class="sizing-variants__link">
+                        {{ block.settings.item_four }}
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </div>
+</div>

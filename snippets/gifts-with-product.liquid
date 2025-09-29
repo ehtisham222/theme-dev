@@ -1,0 +1,129 @@
+{{ 'gift-with-product.css' | asset_url | stylesheet_tag }}
+
+<div class="gwp-section__container">
+
+    <div class="gwp-section__sale-header">
+        <div class="gwp-section__sale-name">
+            <div class="gwp-section__sale-inner">
+                {% if block.settings.sale_heading_image != blank %}
+                    <div class="gwp-section__sale-image">
+                        <img src="{{ block.settings.sale_heading_image | image_url: width: 200 }}" alt="{{ block.settings.salename_text }}"  />
+                    </div>
+                {% endif %}
+                
+                {% if block.settings.salename_text != blank %}
+                    <span class="gwp-section__sale-text">
+                        {% if block.settings.bold_text != blank %}
+                            <b>{{ block.settings.bold_text }}</b>
+                        {% endif %}
+                        {{ block.settings.salename_text }}
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% assign all_active = false %}
+    {% if block.settings.gift_img_one != blank and block.settings.gift_img_two != blank and block.settings.gift_img_three != blank and block.settings.gift_img_four != blank %}
+        {% assign all_active = true %}
+    {% endif %}
+    <div class="gwp-section__gift-blocks {% if all_active %}gwp--all--active{% endif %}" data-gift="container">
+        {% if block.settings.gift_img_one != blank %}
+            <div class="gwp-section__gift-card gwp-section__gift-card--active" data-gift="1">
+                <img src="{{ block.settings.gift_img_one | image_url: width: 300 }}" 
+                     class="gwp-section__gift-image" 
+                     alt="{{ block.settings.gift_heading_one | default: 'Gift' }}"
+                     >
+                <div class="gwp-section__gift-overlay gwp-section__gift-overlay--active" 
+                     data-gift="1" 
+                     style="background-color: {{ block.settings.cards_bg | default: '#F5F3EB' }};"></div>
+                <div class="gwp-section__gift-price-badge">
+                    <div class="gwp-section__price-label" 
+                         style="background-color: {{ block.settings.label_bg | default: '#000000' }}; color: {{ block.settings.label_text | default: '#ffffff' }};">
+                        Free <span class="gwp-section__strikethrough">{{ block.settings.gift_one_price }}</span>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if block.settings.gift_img_two != blank %}
+            <div class="gwp-section__gift-card gwp-section__gift-card--active" data-gift="2">
+                <img src="{{ block.settings.gift_img_two | image_url: width: 300 }}" 
+                     class="gwp-section__gift-image" 
+                     alt="{{ block.settings.gift_heading_two | default: 'Gift' }}"
+                     >
+                <div class="gwp-section__gift-overlay gwp-section__gift-overlay--active" 
+                     data-gift="2" 
+                     style="background-color: {{ block.settings.cards_bg | default: '#F5F3EB' }};"></div>
+                <div class="gwp-section__gift-price-badge">
+                    <div class="gwp-section__price-label" 
+                         style="background-color: {{ block.settings.label_bg | default: '#000000' }}; color: {{ block.settings.label_text | default: '#ffffff' }};">
+                        Free <span class="gwp-section__strikethrough">{{ block.settings.gift_two_price }}</span>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if block.settings.gift_img_three != blank %}
+            <div class="gwp-section__gift-card gwp-section__gift-card--active" data-gift="3">
+                <img src="{{ block.settings.gift_img_three | image_url: width: 300 }}" 
+                     class="gwp-section__gift-image" 
+                     alt="{{ block.settings.gift_heading_three | default: 'Gift' }}"
+                    >
+                <div class="gwp-section__gift-overlay gwp-section__gift-overlay--active" 
+                     data-gift="3" 
+                     style="background-color: {{ block.settings.cards_bg | default: '#F5F3EB' }};"></div>
+                <div class="gwp-section__gift-price-badge">
+                    <div class="gwp-section__price-label" 
+                         style="background-color: {{ block.settings.label_bg | default: '#000000' }}; color: {{ block.settings.label_text | default: '#ffffff' }};">
+                        Free <span class="gwp-section__strikethrough">{{ block.settings.gift_three_price }}</span>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if block.settings.gift_img_four != blank %}
+            <div class="gwp-section__gift-card gwp-section__gift-card--active" data-gift="4">
+                <img src="{{ block.settings.gift_img_four | image_url: width: 300 }}" 
+                     class="gwp-section__gift-image" 
+                     alt="{{ block.settings.gift_heading_four | default: 'Gift' }}"
+                     >
+                <div class="gwp-section__gift-overlay gwp-section__gift-overlay--active" 
+                     data-gift="4" 
+                     style="background-color: {{ block.settings.cards_bg | default: '#F5F3EB' }};"></div>
+                <div class="gwp-section__gift-price-badge">
+                    <div class="gwp-section__price-label" 
+                         style="background-color: {{ block.settings.label_bg | default: '#000000' }}; color: {{ block.settings.label_text | default: '#ffffff' }};">
+                        Free <span class="gwp-section__strikethrough">{{ block.settings.gift_four_price }}</span>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="gwp-section__gift-titles">
+        {% if block.settings.gift_heading_one != blank %}
+            <div class="gwp-section__gift-title gwp-section__gift-title--active" data-gift="1">
+                <div class="gwp-section__gift-title-text">{{ block.settings.gift_heading_one }}</div>
+            </div>
+        {% endif %}
+        {% if block.settings.gift_heading_two != blank %}
+            <div class="gwp-section__gift-title gwp-section__gift-title--active" data-gift="2">
+                <div class="gwp-section__gift-title-text">{{ block.settings.gift_heading_two }}</div>
+            </div>
+        {% endif %}
+        {% if block.settings.gift_heading_three != blank %}
+            <div class="gwp-section__gift-title gwp-section__gift-title--active" data-gift="3">
+                <div class="gwp-section__gift-title-text">{{ block.settings.gift_heading_three }}</div>
+            </div>
+        {% endif %}
+        {% if block.settings.gift_heading_four != blank %}
+            <div class="gwp-section__gift-title gwp-section__gift-title--active" data-gift="4">
+                <div class="gwp-section__gift-title-text">{{ block.settings.gift_heading_four }}</div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // GWP Section specific JavaScript can go here if needed
+</script>

@@ -1,0 +1,86 @@
+/* Product Card Color Swatch Styles - Optimized */
+.product_tile_color_holder[data-product-id] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  position: relative;
+  z-index: 2;
+  margin-top: 10px;
+}
+
+.product-card-color-swatch {
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  outline: 1px solid #00000059;
+  outline-offset: 1px;
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: outline-color 0.2s ease, transform 0.2s ease;
+  appearance: none;
+  /* Fallback pattern for undefined colors */
+  background-image: repeating-linear-gradient(45deg, #000 0, #000 1px, #ebebeb 0, #ebebeb 50%);
+}
+
+.product-card-color-swatch:hover {
+  outline-color: #6b7280;
+  /* transform: scale(1.1); */
+}
+
+.product-card-color-swatch:checked {
+   outline-color: #000;
+  /*outline-width: 2px;
+  transform: scale(1.1); */
+}
+
+.product-card-color-swatch:focus-visible {
+  /* outline-color: #2563eb;
+  outline-width: 2px;
+  outline-style: solid; */
+}
+
+/* Image transition optimization */
+product-card-color-swatch .card__media img {
+  transition: opacity 0.2s ease;
+}
+
+/* Responsive adjustments */
+@media screen and (max-width: 749px) {
+  .product_tile_color_holder[data-product-id] {
+    gap: 6px;
+  }
+  
+  .product-card-color-swatch {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* Reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .product-card-color-swatch {
+    transition: none;
+  }
+  
+  product-card-color-swatch .card__media img {
+    transition: none;
+  }
+}
+
+@media screen and (max-width:390px){
+    .template--collection .product-card-color-swatch {
+        width: 11px;
+        height: 11px;
+    }
+    .template--collection .product_tile_color_holder[data-product-id]{
+        gap: 5px;
+        padding: 0 5px;
+    }
+}

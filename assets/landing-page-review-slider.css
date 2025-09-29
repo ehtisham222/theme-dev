@@ -1,0 +1,409 @@
+
+.Nobl-lp-rev-container {
+  background: #0f4c4c;
+  color: white;
+  padding: 40px 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+.blockquote{
+border: none !important;
+}
+
+.Nobl-lp-rev-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Header Styles */
+.Nobl-lp-rev-header {
+  text-align: left;
+  margin-bottom: 45px;
+}
+
+.Nobl-lp-rev-trust-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.Nobl-lp-rev-stars {
+  display: flex;
+  gap: 2px;
+}
+
+.Nobl-lp-rev-star {
+  color: white;
+  font-size: 26px;
+}
+
+.Nobl-lp-rev-trust-text {
+  font-size: 18px;
+  text-decoration: underline;
+}
+
+.Nobl-lp-rev-title {
+  margin: 0 0 13px;
+    font-family: roboto;
+    font-weight: 700;
+    font-size: 31.2px;
+    line-height: 36.4px;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    font-size: 40px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 44px;
+    text-transform: capitalize;
+  color: white;
+}
+
+.Nobl-lp-rev-description {
+  font-size: 18px;
+  margin: 0;
+  opacity: 0.9;
+  color: white;
+  font-size: 18px;
+}
+
+/* Slider Container */
+.Nobl-lp-rev-slider-container {
+  position: relative;
+  margin: 0 -10px; /* Negative margin to show adjacent slides */
+      overflow-x: hidden;
+}
+
+.Nobl-lp-rev-swiper {
+  overflow: visible;
+  padding: 0 10px; /* Add padding back */
+}
+
+.swiper-slide {
+  height: auto;
+}
+
+.swiper-wrapper {
+  align-items: stretch;
+}
+
+/* Card Styles */
+.Nobl-lp-rev-card {
+  background: white;
+  color: #333;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  
+  justify-content: space-between;
+      padding-left: 20px;
+    padding-right: 20px;
+}
+
+/* Main Image */
+.Nobl-lp-rev-main-image {
+  height: 250px;
+  position: relative;
+  overflow: hidden;
+  padding-top: 20px;
+  
+}
+
+.Nobl-lp-rev-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.Nobl-lp-rev-image-placeholder {
+  width: 100%;
+  height: 100%;
+  background: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Product Info Overlay - positioned on the image */
+.Nobl-lp-rev-product-info {
+    position: absolute;
+    bottom: 0px;
+    /* left: 15px; */
+    /* right: 15px; */
+    z-index: 10;
+    width: 100%;
+}
+
+.Nobl-lp-rev-product-blur {
+ backdrop-filter: blur(3px); /* low blur */
+  -webkit-backdrop-filter: blur(3px);
+  width: 100%;
+
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.Nobl-lp-rev-product-image {
+  width: 40px;
+  height: 40px;
+  
+  object-fit: cover;
+}
+
+.Nobl-lp-rev-product-details {
+  flex: 1;
+}
+
+.Nobl-lp-rev-product-name {
+  font-weight: 500;
+    font-size: 15.6px;
+    line-height: 20.8px;
+    letter-spacing: 0;
+    margin-bottom: 7.8px;
+    color: white;
+    margin-top: 0px;
+
+}
+
+.Nobl-lp-rev-purchase-date {
+  display: flex;
+    align-items: center;
+    font-weight: 400;
+    font-size: 15.6px;
+    line-height: 20.8px;
+    letter-spacing: 0;
+    grid-gap: 6.5px;
+     color: white;
+     margin: 0px;
+
+}
+
+.Nobl-lp-rev-bag-icon {
+  font-size: 12px;
+}
+
+/* Rating */
+.Nobl-lp-rev-rating {
+  
+  display: flex;
+  gap: 2px;
+}
+
+.Nobl-lp-rev-rating-star {
+    color: #054B48;
+    font-size: 28px;
+}
+
+
+/* Review Text */
+.Nobl-lp-rev-text {
+padding-left: 0px !important;
+  margin: 0;
+  color: black;
+    line-height: 23.4px;
+    font-family: Roboto;
+    font-size: 18px;
+  line-height: 23.4px;
+  font-style: normal;
+ 
+ height: 116px;
+  border: none !important;
+  letter-spacing: 0px;
+}
+
+/* Customer Info */
+.Nobl-lp-rev-customer {
+  
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.Nobl-lp-rev-checkmark {
+  color: #054b48;
+  font-weight: bold;
+}
+
+.Nobl-lp-rev-customer-name {
+   color: black;
+    line-height: 23.4px;
+    font-family: Roboto;
+    font-size: 18px;
+}
+
+.Nobl-lp-rev-verified {
+  color: #054B48;
+    line-height: 23.4px;
+    font-family: Roboto;
+    font-size: 18px;
+}
+
+/* Tags */
+.Nobl-lp-rev-tags {
+  margin-top: 15px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 20px;
+}
+.Nobl-lp-rev-trust-text2{
+text-decoration: none;
+font-size: 18px;
+}
+
+.Nobl-lp-rev-tag {
+    padding: 5.2px 9.75px;
+    margin-right: 0px;
+    border-radius: 6.5px;
+    display: inline-block;
+    border: 1.3px solid #054B4880;
+    font-weight: 400;
+    font-size: 15.6px;
+    line-height: 20.8px;
+    letter-spacing: 0;
+    text-align: center;
+    vertical-align: middle;
+        color: #054B48;
+    border-radius: 6.5px;
+    border: 1.3px solid #054B48;
+    background: #F2F6F6;
+            padding: 5.2px 15.75px;
+
+}
+
+/* Navigation */
+.Nobl-lp-rev-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 80px;
+}
+.Nobl-lp-rev-pagination{
+ margin: 0 auto;
+}
+
+.Nobl-lp-rev-pagination .swiper-pagination {
+  position: static;
+  display: flex;
+  gap: 8px;
+}
+.Nobl-lp-rev-arrow.swiper-button-disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.Nobl-lp-rev-arrow.swiper-button-disabled:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: transparent;
+}
+
+.Nobl-lp-rev-pagination .swiper-pagination-bullet {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.3);
+  opacity: 1;
+  margin: 0;
+  transition: all 0.3s ease;
+}
+
+.Nobl-lp-rev-pagination .swiper-pagination-bullet-active {
+  background: white;
+  width: 60px;
+  height: 2px;
+}
+
+.Nobl-lp-rev-arrows {
+  display: flex;
+  gap: 12px;
+}
+
+.Nobl-lp-rev-arrow {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.Nobl-lp-rev-arrow:hover {
+  border-color: white;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .Nobl-lp-rev-star{
+    font-size: 14px;
+  }
+  .Nobl-lp-rev-header{
+    line-height: 23px;
+    margin-bottom: 20px;
+  }
+  .Nobl-lp-rev-description{
+    font-size: 14px;
+  }
+  .Nobl-lp-rev-navigation{
+    margin-top: 40px;
+  }
+  .Nobl-lp-rev-trust-text{
+    font-size: 14px;
+  }
+  .Nobl-lp-rev-title {
+    font-size: 24px;
+  }
+  .Nobl-lp-rev-arrows{
+    display: none;
+  }
+  .Nobl-lp-rev-container {
+    padding: 20px 0;
+  }
+  
+  /* Mobile-specific slider adjustments */
+  .Nobl-lp-rev-slider-container{
+    margin: 0 -20px;
+    overflow: hidden;
+  }
+  .Nobl-lp-rev-swiper{
+    padding: 0 20px;
+    overflow: visible;
+  }
+  
+  .Nobl-lp-rev-text{
+    font-size: 12px;
+  }
+  .Nobl-lp-rev-verified{
+    font-size: 14px;
+  }
+  .Nobl-lp-rev-customer-name{
+    font-size: 14px;
+  }
+  .Nobl-lp-rev-customer{
+    font-size: 14px;
+  }
+  .Nobl-lp-rev-tag{
+    font-size: 14px;
+  }
+  .Nobl-lp-rev-product-name{
+    font-size: 14px;
+  }
+  .Nobl-lp-rev-purchase-date{
+    font-size: 14px;
+  }
+  .Nobl-lp-rev-card{
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}

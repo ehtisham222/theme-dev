@@ -1,0 +1,321 @@
+{{ 'section-countdown.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'countdown-timer.js' | asset_url }}" defer="defer"></script>
+<style>
+  @media screen and (min-width: 750px) {
+    #shopify-section-{{ section.id }} {
+      --countdown-justify-content: {{ section.settings.desktop_alignment }};
+    }
+  }
+
+  #shopify-section-{{ section.id }} .countdown {
+    --countdown-background: {{ section.settings.background_color }};
+    --countdown-text-color: {{ section.settings.text_color }};
+    --countdown-timer-background: {{ section.settings.timer_background_color | default: 'rgba(255, 255, 255, 0.1)' }};
+    --countdown-timer-text: {{ section.settings.timer_text_color | default: section.settings.text_color }};
+  }
+</style>
+
+<div class="countdown {% if section.settings.enable_sticky %}countdown--sticky{% endif %} {% if section.settings.show_mobile %}countdown--mobile-visible{% else %}countdown--mobile-hidden{% endif %}" 
+     style="background-color: var(--countdown-background); color: var(--countdown-text-color);">
+  <div class="countdown__container container">
+    <div class="countdown__content">
+      
+      {%- if section.settings.icon_image != blank -%}
+        <div class="countdown__icon">
+          <img class="countdown__icon-image" 
+               src="{{ section.settings.icon_image | image_url: width: 40 }}" 
+               alt="{{ section.settings.icon_image.alt | escape }}"
+               width="40"
+               height="40"
+               loading="lazy">
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <div class="countdown__text">
+          {%- if section.settings.heading_link != blank -%}
+            <a href="{{ section.settings.heading_link }}" class="countdown__heading-link">
+              <h2 class="countdown__heading h5">{{ section.settings.heading }}</h2>
+            </a>
+          {%- else -%}
+            <h2 class="countdown__heading h5">{{ section.settings.heading }}</h2>
+          {%- endif -%}
+          
+          {%- if section.settings.subtext != blank -%}
+            {%- if section.settings.subtext_link != blank -%}
+              <a href="{{ section.settings.subtext_link }}" class="countdown__subtext-link">
+                <p class="countdown__subtext">{{ section.settings.subtext }}</p>
+              </a>
+            {%- else -%}
+              <p class="countdown__subtext">{{ section.settings.subtext }}</p>
+            {%- endif -%}
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+        <div class="countdown__button">
+          <a href="{{ section.settings.button_link }}" 
+             class="button button--secondary countdown__cta">
+            {{ section.settings.button_label }}
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.expiration_date != blank -%}
+      {%- assign expiration_accessible = section.settings.expiration_date | date: '%B %d, %Y at %I:%M %p' -%}
+      {%- assign accessibility_text = 'Timer expires on ' | append: expiration_accessible -%}
+
+      <countdown-timer 
+        class="countdown__timer" 
+        role="timer" 
+        aria-label="{{ accessibility_text | escape }}"
+        expires-at="{{ section.settings.expiration_date | date: '%FT%T%:z' | escape }}"
+        expiration-behavior="{{ section.settings.expiration_behavior }}"
+        loop-duration="{{ section.settings.loop_duration | default: 24 }}"
+        loop-count="{{ section.settings.loop_count | default: 0 }}"
+        store-timezone="{{ shop.timezone | escape }}">
+        
+        <div class="countdown__timer-display">
+          {%- comment -%} Days - Hidden by default, shown via JavaScript when needed {%- endcomment -%}
+          <div class="countdown__timer-item countdown__timer-item--days" style="display: none;">
+            <countdown-timer-flip type="days" class="countdown__timer-flip">00</countdown-timer-flip>
+            <span class="countdown__timer-label">Day</span>
+          </div>
+
+          <div class="countdown__timer-separator countdown__timer-separator--days" style="display: none;">
+            <span>:</span>
+          </div>
+
+          <div class="countdown__timer-item countdown__timer-item--hours">
+            <countdown-timer-flip type="hours" class="countdown__timer-flip">00</countdown-timer-flip>
+            <span class="countdown__timer-label">hrs</span>
+          </div>
+
+          <div class="countdown__timer-separator">
+            <span>:</span>
+          </div>
+
+          <div class="countdown__timer-item countdown__timer-item--minutes">
+            <countdown-timer-flip type="minutes" class="countdown__timer-flip">00</countdown-timer-flip>
+            <span class="countdown__timer-label">min</span>
+          </div>
+
+          <div class="countdown__timer-separator">
+            <span>:</span>
+          </div>
+
+          <div class="countdown__timer-item countdown__timer-item--seconds">
+            <countdown-timer-flip type="seconds" class="countdown__timer-flip">00</countdown-timer-flip>
+            <span class="countdown__timer-label">sec</span>
+          </div>
+        </div>
+      </countdown-timer>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Countdown Timer",
+  "tag": "section",
+  "class": "section",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon_image",
+      "label": "Icon image",
+      "info": "40 x 40px recommended"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Limited Time Offer!"
+    },
+    {
+      "type": "url",
+      "id": "heading_link",
+      "label": "Heading link",
+      "info": "Optional: Make the heading clickable"
+    },
+    {
+      "type": "text",
+      "id": "subtext",
+      "label": "Subtext",
+      "default": "Don't miss out on this amazing deal"
+    },
+    {
+      "type": "url",
+      "id": "subtext_link",
+      "label": "Subtext link",
+      "info": "Optional: Make the subtext clickable"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Timer Settings"
+    },
+    {
+      "type": "paragraph",
+      "content": "Enter date and time in format: YYYY-MM-DD HH:MM:SS (24-hour format). Time will be interpreted in your store's timezone."
+    },
+    {
+      "type": "text",
+      "id": "expiration_date",
+      "label": "Expiration date",
+      "placeholder": "2025-12-31 23:59:59"
+    },
+    {
+      "type": "select",
+      "id": "expiration_behavior",
+      "label": "When timer expires",
+      "options": [
+        {
+          "value": "hide",
+          "label": "Hide section"
+        },
+        {
+          "value": "show_zeros",
+          "label": "Show zeros"
+        },
+        {
+          "value": "loop",
+          "label": "Reset and loop"
+        }
+      ],
+      "default": "show_zeros"
+    },
+    {
+      "type": "select",
+      "id": "loop_duration",
+      "label": "Loop duration",
+      "options": [
+        {
+          "value": "1",
+          "label": "1 hour"
+        },
+        {
+          "value": "6",
+          "label": "6 hours"
+        },
+        {
+          "value": "12",
+          "label": "12 hours"
+        },
+        {
+          "value": "24",
+          "label": "24 hours"
+        },
+        {
+          "value": "48",
+          "label": "48 hours"
+        },
+        {
+          "value": "72",
+          "label": "72 hours"
+        },
+        {
+          "value": "168",
+          "label": "1 week"
+        }
+      ],
+      "default": "24",
+      "info": "How long each loop should last (only applies when expiration behavior is 'Reset and loop')"
+    },
+    {
+      "type": "number",
+      "id": "loop_count",
+      "label": "Loop count",
+      "default": 0,
+      "info": "How many times to loop (0 = infinite). Only applies when expiration behavior is 'Reset and loop'"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "desktop_alignment",
+      "label": "Desktop alignment",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "space-between",
+          "label": "Space between"
+        }
+      ],
+      "default": "space-between"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky",
+      "label": "Enable sticky positioning",
+      "default": false,
+      "info": "Makes the countdown stick to the top when scrolling"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile",
+      "label": "Show on mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "timer_background_color",
+      "label": "Timer background",
+      "default": "rgba(255, 255, 255, 0.1)"
+    },
+    {
+      "type": "color",
+      "id": "timer_text_color",
+      "label": "Timer text"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Countdown Timer"
+    }
+  ]
+}
+{% endschema %}

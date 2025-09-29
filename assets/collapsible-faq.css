@@ -1,0 +1,214 @@
+/* Section Styles */
+.collapsible-faq-section {
+  display: block;
+  width: 100%;
+}
+
+.collapsible-faq__wrapper {
+  margin: 0 auto;
+}
+
+.collapsible-faq__wrapper--left {
+  text-align: left;
+}
+
+.collapsible-faq__wrapper--center {
+  text-align: center;
+}
+
+.collapsible-faq__wrapper--right {
+  text-align: right;
+}
+
+.collapsible-faq__heading {
+  margin-bottom: 1rem;
+  font-weight:600;
+  text-transform: uppercase;
+  letter-spacing: normal;
+}
+
+.collapsible-faq__heading.heading--left{
+  text-align:left;
+}
+
+.collapsible-faq__heading.heading--center{
+  text-align:center;
+}
+
+.collapsible-faq__heading.heading--right{
+  text-align:right;
+}
+
+.product--page .collapsible-faq__heading {
+    text-transform: capitalize;
+    margin-bottom: 3rem;
+    margin-top:0;
+    letter-spacing:0.1em;
+}
+
+.product--page .collapsible-faq-section .accordion{
+    border-top:0;
+}
+
+.collapsible-faq__subheading {
+  margin-bottom: 2rem;
+}
+
+.collapsible-faq__title-wrapper {
+  margin-bottom: 2rem;
+}
+
+/* Accordion Styles */
+.collapsible-faq-section .accordion {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.collapsible-faq-section .accordion__item {
+  border-bottom: 1px solid rgba(var(--color-foreground), 0.2);
+}
+
+.collapsible-faq-section .accordion__item:first-child {
+  border-top: 1px solid rgba(var(--color-foreground), 0.2);
+}
+
+.collapsible-faq__heading.custom-sized-title {
+    font-size: var(--title-size-desktop);
+}
+.collapsible-faq-section .accordion__button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 2.2rem 0;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: 1.8rem;
+  /* font-weight: 500; */
+  color: rgb(var(--color-foreground));
+  transition: color 0.3s ease;
+  letter-spacing: normal;
+}
+
+.collapsible-faq__blocks {
+    max-width: 650px;
+}
+.collapsible-faq__wrapper--center .collapsible-faq__blocks{
+  margin: auto;
+}
+.collapsible-faq__wrapper--right .collapsible-faq__blocks.right{
+  margin-left: auto;
+}
+.collapsible-faq__title-wrapper {
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.2);
+    margin-bottom: 0;
+    padding-bottom: 13px;
+}
+.collapsible-faq-section .accordion__item + .collapsible-faq__title-wrapper {
+    margin-top: 5rem;
+}
+.collapsible-faq-section .accordion__content-inner ul {
+    padding: 0;
+}
+
+.collapsible-faq-section .accordion__content-inner ul li:not(:first-child) {
+    margin-top: 7px;
+}
+
+.collapsible-faq-section .accordion__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity:0.7;
+  min-width: 12px;
+  transition: transform 0.3s ease;
+}
+
+.collapsible-faq-section .accordion__icon .icon {
+  width: 16px;
+  height: 16px;
+  transition: all 0.3s ease;
+}
+
+.collapsible-faq-section .accordion__icon .icon-plus {
+  opacity: 1;
+  position: absolute;
+}
+
+.collapsible-faq-section .accordion__icon .icon-minus {
+  opacity: 0;
+  display: none;
+  position: absolute;
+}
+
+.collapsible-faq-section .accordion__button[aria-expanded="true"] .icon-plus {
+  /* opacity: 0; */
+  transform: rotate(90deg);
+}
+.collapsible-faq-section .accordion__button[aria-expanded="true"] .icon-plus path:last-child{
+  display: none;
+}
+.collapsible-faq-section .accordion__button[aria-expanded="true"] .icon-minus {
+  opacity: 1;
+}
+
+.collapsible-faq-section .accordion__content {
+  height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: height 0.3s ease, opacity 0.5s ease, padding 0.5s ease;
+  margin-bottom: 0;
+  padding: 0;
+}
+
+.collapsible-faq-section .accordion__content.active {
+  opacity: 1;
+}
+
+.collapsible-faq-section .accordion__content-inner {
+  padding: 0 0 1.5rem 0;
+  letter-spacing: normal;
+  /* margin-block-start: -0.4rem; */
+  padding-block-end: 2rem;
+  padding-inline-end: 2rem;
+  line-height: 1.65;
+}
+
+/* Responsive Styles */
+@media only screen and (max-width: 989px) {
+  .collapsible-faq-section .accordion {
+    max-width: 100%;
+  }
+  
+  .collapsible-faq-section .accordion__button {
+    padding: 1.25rem 0;
+    font-size: 1.8rem;
+  }
+}
+
+@media only screen and (max-width: 749px) {
+  .collapsible-faq__heading.custom-sized-title {
+    font-size: var(--title-size-mobile);
+  }
+  
+  .collapsible-faq__heading {
+    font-size: 1.5rem;
+    line-height: 1.6;
+  }
+  
+  .collapsible-faq-section .accordion__button {
+     padding: 1.28rem 0;
+    font-size: 1.8rem;
+    line-height: 1.6;
+    gap:10px;
+  }
+  
+  .collapsible-faq-section .accordion__content-inner {
+    /* padding: 0 0 1.25rem 0; */
+    font-size: 16px;
+  }
+}

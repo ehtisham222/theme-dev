@@ -1,0 +1,494 @@
+{% assign threshold_price = 10000 %}
+
+{% comment %}Get product lists from theme settings{% endcomment %}
+{% assign luggage_cover_product_ids = "" %}
+{% assign gift_card_product_ids = "" %}
+{% assign gift_wrapping_product_ids = "" %}
+
+{% comment %}Build luggage cover eligible product IDs{% endcomment %}
+{% if settings.luggage_cover_products %}
+  {% for product in settings.luggage_cover_products %}
+    {% assign luggage_cover_product_ids = luggage_cover_product_ids | append: product.id | append: "," %}
+  {% endfor %}
+{% endif %}
+
+{% if settings.gift_card_products %}
+  {% for product in settings.gift_card_products %}
+    {% assign gift_card_product_ids = gift_card_product_ids | append: product.id | append: "," %}
+  {% endfor %}
+{% endif %}
+
+{% if settings.gift_wrapping_products %}
+  {% for product in settings.gift_wrapping_products %}
+    {% assign gift_wrapping_product_ids = gift_wrapping_product_ids | append: product.id | append: "," %}
+  {% endfor %}
+{% endif %}
+
+{% assign luggage_cover_product_ids = luggage_cover_product_ids | split: "," %}
+{% assign gift_card_product_ids = gift_card_product_ids | split: "," %}
+{% assign gift_wrapping_product_ids = gift_wrapping_product_ids | split: "," %}
+
+{% comment %}Build weekender variant IDs dynamically from selected products{% endcomment %}
+{% assign weekender_first_variant_ids = "" %}
+{% if settings.weekender_dust_cover_products %}
+  {% for product in settings.weekender_dust_cover_products %}
+    {% for variant in product.variants %}
+      {% if weekender_first_variant_ids == "" %}
+        {% assign weekender_first_variant_ids = variant.id | append: "" %}
+      {% else %}
+        {% assign weekender_first_variant_ids = weekender_first_variant_ids | append: "," | append: variant.id %}
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+{% endif %}
+
+{% if weekender_first_variant_ids != "" %}
+  {% assign weekender_first_variant_ids = weekender_first_variant_ids | split: "," %}
+{% else %}
+  {% assign weekender_first_variant_ids = "" | split: "" %}
+{% endif %}
+
+{% assign weekender_only_variant_ids = "" %}
+{% if settings.weekender_only_gift_products %}
+  {% for product in settings.weekender_only_gift_products %}
+    {% for variant in product.variants %}
+      {% if weekender_only_variant_ids == "" %}
+        {% assign weekender_only_variant_ids = variant.id | append: "" %}
+      {% else %}
+        {% assign weekender_only_variant_ids = weekender_only_variant_ids | append: "," | append: variant.id %}
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+{% endif %}
+
+{% if weekender_only_variant_ids != "" %}
+  {% assign weekender_only_variant_ids = weekender_only_variant_ids | split: "," %}
+{% else %}
+  {% assign weekender_only_variant_ids = "" | split: "" %}
+{% endif %}
+
+{% assign duffel_variant_ids = "" %}
+{% if settings.duffel_dust_cover_products %}
+  {% for product in settings.duffel_dust_cover_products %}
+    {% for variant in product.variants %}
+      {% if duffel_variant_ids == "" %}
+        {% assign duffel_variant_ids = variant.id | append: "" %}
+      {% else %}
+        {% assign duffel_variant_ids = duffel_variant_ids | append: "," | append: variant.id %}
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+{% endif %}
+
+{% if duffel_variant_ids != "" %}
+  {% assign duffel_variant_ids = duffel_variant_ids | split: "," %}
+{% else %}
+  {% assign duffel_variant_ids = "" | split: "" %}
+{% endif %}
+
+{% assign double_luggage_cover_variant_ids = "" %}
+{% if settings.double_luggage_cover_products %}
+  {% for product in settings.double_luggage_cover_products %}
+    {% for variant in product.variants %}
+      {% if double_luggage_cover_variant_ids == "" %}
+        {% assign double_luggage_cover_variant_ids = variant.id | append: "" %}
+      {% else %}
+        {% assign double_luggage_cover_variant_ids = double_luggage_cover_variant_ids | append: "," | append: variant.id %}
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+{% endif %}
+
+{% if double_luggage_cover_variant_ids != "" %}
+  {% assign double_luggage_cover_variant_ids = double_luggage_cover_variant_ids | split: "," %}
+{% else %}
+  {% assign double_luggage_cover_variant_ids = "" | split: "" %}
+{% endif %}
+
+{% assign luggage_cover_id = settings.gift_one.variants.first.id %}
+{% assign gift_card_id = settings.gift_two.variants.first.id %}
+{% assign gift_wrapping_id = settings.gift_three.variants.first.id %}
+{% assign weekender_id = settings.gift_four.variants.first.id %}
+{% assign duffel_id = settings.gift_five.variants.first.id %}
+
+<style>
+  #updates_{{ luggage_cover_id }}, 
+  #updates_{{ gift_wrapping_id }}, 
+  #updates_{{ gift_card_id }}, 
+  #updates_{{ weekender_id }}, 
+  #updates_{{ duffel_id }} { 
+    display: none; 
+  }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (window.publish !== undefined && window.subscribe !== undefined && PUB_SUB_EVENTS?.cartUpdate !== undefined) {
+    
+    const GIFT_CONFIG = {
+      thresholdPrice: {{ threshold_price | default: 10000 }},
+      luggageCoverProductIds: {{ luggage_cover_product_ids | json }},
+      giftCardProductIds: {{ gift_card_product_ids | json }},
+      giftWrappingProductIds: {{ gift_wrapping_product_ids | json }},
+      weekenderFirstVariantIds: {{ weekender_first_variant_ids | json }},
+      weekenderOnlyVariantIds: {{ weekender_only_variant_ids | json }},
+      duffelVariantIds: {{ duffel_variant_ids | json }},
+      doubleLuggageCoverVariantIds: {{ double_luggage_cover_variant_ids | json }},
+      giftIds: {
+        luggageCover: {{ luggage_cover_id }},
+        giftCard: {{ gift_card_id }},
+        giftWrapping: {{ gift_wrapping_id }},
+        weekender: {{ weekender_id }},
+        duffel: {{ duffel_id }}
+      }
+    };
+
+    const GiftManager = {
+      updating: false,
+      
+      processCart(cart) {
+        console.log('Processing cart for gifts:', cart);
+        
+        const counters = {
+          luggageCoverInCart: 0,
+          giftWrappingInCart: 0,
+          giftCardInCart: 0,
+          weekenderInCart: 0,
+          duffelInCart: 0,
+          luggageCoverEligibleCount: 0,
+          doubleLuggageCoverCount: 0,
+          giftCardEligibleCount: 0,
+          giftWrappingEligibleCount: 0,
+          weekenderEligibleCount: 0,
+          duffelEligibleCount: 0,
+          hasGiftCardEligibleProduct: false,
+          hasGiftWrappingEligibleProduct: false,
+          hasWeekenderEligibleProduct: false,
+          hasDuffelEligibleProduct: false
+        };
+
+        // FIX: Track which variants are in double list to handle priority
+        const doubleVariantsInCart = new Set();
+
+        cart.items.forEach(item => {
+          const variantIdStr = item.variant_id.toString();
+          const productIdStr = item.product_id.toString();
+
+          // Skip if gift item
+          if (item.id === GIFT_CONFIG.giftIds.luggageCover) {
+            counters.luggageCoverInCart = item.quantity;
+            return;
+          }
+          if (item.id === GIFT_CONFIG.giftIds.giftWrapping) {
+            counters.giftWrappingInCart = item.quantity;
+            return;
+          }
+          if (item.id === GIFT_CONFIG.giftIds.giftCard) {
+            counters.giftCardInCart = item.quantity;
+            return;
+          }
+          if (item.id === GIFT_CONFIG.giftIds.weekender) {
+            counters.weekenderInCart = item.quantity;
+            return;
+          }
+          if (item.id === GIFT_CONFIG.giftIds.duffel) {
+            counters.duffelInCart = item.quantity;
+            return;
+          }
+
+          // Check double luggage cover first
+          const isInDoubleList = GIFT_CONFIG.doubleLuggageCoverVariantIds.includes(variantIdStr);
+          
+          if (isInDoubleList) {
+            counters.doubleLuggageCoverCount += item.quantity;
+            doubleVariantsInCart.add(variantIdStr);
+            // Double luggage items automatically get gift wrapping (flag only)
+            counters.hasGiftWrappingEligibleProduct = true;
+          } else if (GIFT_CONFIG.luggageCoverProductIds.includes(productIdStr)) {
+            // Only count for regular luggage if NOT in double list
+            counters.luggageCoverEligibleCount += item.quantity;
+          }
+
+          // Gift Card eligibility
+          if (GIFT_CONFIG.giftCardProductIds.includes(productIdStr)) {
+            counters.hasGiftCardEligibleProduct = true;
+            counters.giftCardEligibleCount += item.quantity;
+          }
+
+          // FIX: Gift Wrapping - ALWAYS count if in wrapping list (even if in double list)
+          if (GIFT_CONFIG.giftWrappingProductIds.includes(productIdStr)) {
+            counters.hasGiftWrappingEligibleProduct = true;
+            counters.giftWrappingEligibleCount += item.quantity;
+          }
+
+          // Weekender variants
+          if (GIFT_CONFIG.weekenderFirstVariantIds.includes(variantIdStr)) {
+            counters.hasWeekenderEligibleProduct = true;
+            counters.weekenderEligibleCount += item.quantity;
+            counters.hasGiftCardEligibleProduct = true;
+            counters.hasGiftWrappingEligibleProduct = true;
+            if (!isInDoubleList) {
+              counters.giftWrappingEligibleCount += item.quantity;
+            }
+          }
+
+          // Weekender-only variants
+          if (GIFT_CONFIG.weekenderOnlyVariantIds.includes(variantIdStr)) {
+            counters.hasWeekenderEligibleProduct = true;
+            counters.weekenderEligibleCount += item.quantity;
+          }
+
+          // Duffel variants
+          if (GIFT_CONFIG.duffelVariantIds.includes(variantIdStr)) {
+            counters.hasDuffelEligibleProduct = true;
+            counters.duffelEligibleCount += item.quantity;
+            counters.hasGiftCardEligibleProduct = true;
+            counters.hasGiftWrappingEligibleProduct = true;
+            if (!isInDoubleList) {
+              counters.giftWrappingEligibleCount += item.quantity;
+            }
+          }
+        });
+
+        // Calculate expected counts
+        const expectedLuggageCoverCount = counters.luggageCoverEligibleCount + (counters.doubleLuggageCoverCount * 2);
+        const expectedGiftCardCount = counters.hasGiftCardEligibleProduct ? 1 : 0;
+        
+        let expectedGiftWrappingCount = 0;
+        if (counters.hasGiftWrappingEligibleProduct) {
+          // FIX: Double items get 2x wrapping
+          expectedGiftWrappingCount = counters.giftWrappingEligibleCount + (counters.doubleLuggageCoverCount * 2);
+          
+          // Add from weekender-only if also in wrapping settings
+          const tripleWarrantyFromWeekenderBundles = GIFT_CONFIG.weekenderOnlyVariantIds.reduce((total, variantId) => {
+            const item = cart.items.find(item => item.variant_id.toString() === variantId);
+            const itemProductId = item ? item.product_id.toString() : null;
+            if (item && GIFT_CONFIG.giftWrappingProductIds.includes(itemProductId)) {
+              return total + item.quantity;
+            }
+            return total;
+          }, 0);
+          expectedGiftWrappingCount += tripleWarrantyFromWeekenderBundles;
+        }
+        
+        const expectedWeekenderCount = counters.weekenderEligibleCount;
+        const expectedDuffelCount = counters.duffelEligibleCount;
+
+        const gifts = [
+          {
+            id: GIFT_CONFIG.giftIds.luggageCover,
+            current: counters.luggageCoverInCart,
+            expected: expectedLuggageCoverCount,
+            requiresThreshold: true,
+            hasEligibleProducts: counters.luggageCoverEligibleCount > 0 || counters.doubleLuggageCoverCount > 0
+          },
+          {
+            id: GIFT_CONFIG.giftIds.giftCard,
+            current: counters.giftCardInCart,
+            expected: expectedGiftCardCount,
+            requiresThreshold: false,
+            hasEligibleProducts: counters.hasGiftCardEligibleProduct,
+            maxQuantity: 1
+          },
+          {
+            id: GIFT_CONFIG.giftIds.giftWrapping,
+            current: counters.giftWrappingInCart,
+            expected: expectedGiftWrappingCount,
+            requiresThreshold: false,
+            hasEligibleProducts: counters.hasGiftWrappingEligibleProduct
+          },
+          {
+            id: GIFT_CONFIG.giftIds.weekender,
+            current: counters.weekenderInCart,
+            expected: expectedWeekenderCount,
+            requiresThreshold: false,
+            hasEligibleProducts: counters.hasWeekenderEligibleProduct
+          },
+          {
+            id: GIFT_CONFIG.giftIds.duffel,
+            current: counters.duffelInCart,
+            expected: expectedDuffelCount,
+            requiresThreshold: false,
+            hasEligibleProducts: counters.hasDuffelEligibleProduct
+          }
+        ];
+
+        return { cartValue: cart.total_price, gifts: gifts };
+      },
+
+      calculateUpdates(config) {
+        const updates = {};
+        let needsUpdate = false;
+
+        config.gifts.forEach(gift => {
+          let shouldAdd = gift.requiresThreshold 
+            ? config.cartValue >= GIFT_CONFIG.thresholdPrice && gift.hasEligibleProducts
+            : gift.hasEligibleProducts;
+
+          let targetQty = 0;
+          if (shouldAdd) {
+            targetQty = gift.expected;
+            if (gift.maxQuantity && targetQty > gift.maxQuantity) {
+              targetQty = gift.maxQuantity;
+            }
+          }
+
+          if (gift.current !== targetQty) {
+            updates[gift.id] = targetQty;
+            needsUpdate = true;
+          }
+        });
+
+        return { updates, needsUpdate };
+      },
+
+      async updateGifts(updates) {
+        if (this.updating) {
+          console.log('Already updating gifts, skipping...');
+          return;
+        }
+
+        this.updating = true;
+        console.log('Updating gifts:', updates);
+
+        try {
+          const response = await fetch('/cart/update.js', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ updates }),
+            credentials: 'same-origin'
+          });
+
+          if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+          const updatedCart = await response.json();
+          console.log('Gifts updated successfully:', updatedCart);
+          
+          const cartDrawer = document.querySelector('cart-drawer');
+          if (!cartDrawer || !cartDrawer.classList.contains('active')) {
+            this.updating = false;
+            return;
+          }
+          
+          setTimeout(() => {
+            fetch(`${routes.cart_url}?section_id=cart-drawer`)
+              .then(response => response.text())
+              .then(html => {
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = html;
+                
+                const newDrawerInner = tempDiv.querySelector('.drawer__inner');
+                const currentDrawerInner = document.querySelector('.drawer__inner');
+                
+                if (newDrawerInner && currentDrawerInner) {
+                  currentDrawerInner.replaceWith(newDrawerInner);
+                  if (updatedCart.item_count === 0) {
+                    cartDrawer.classList.add('is-empty');
+                    const bubble = document.querySelector('.cart-count-bubble');
+                    if (bubble) bubble.style.display = "none";
+                  } else {
+                    cartDrawer.classList.remove('is-empty');
+                    const bubble = document.querySelector('.cart-count-bubble');
+                    if (bubble) bubble.style.display = "block";
+                  }
+                }
+              })
+              .catch(error => console.error('Failed to refresh cart drawer:', error))
+              .finally(() => { this.updating = false; });
+          }, 100);
+        } catch (error) {
+          console.error('Failed to update gifts:', error);
+          this.updating = false;
+        }
+      },
+
+      async handleCartUpdate(cart) {
+        console.log('handleCartUpdate called with:', cart);
+        
+        if (!cart || !cart.items || !Array.isArray(cart.items)) {
+          console.log('Invalid cart data, skipping gift update');
+          return;
+        }
+
+        const config = this.processCart(cart);
+        console.log('Gift config:', config);
+
+        const { updates, needsUpdate } = this.calculateUpdates(config);
+
+        if (needsUpdate) {
+          console.log('Gift updates needed:', updates);
+          await this.updateGifts(updates);
+        } else {
+          console.log('No gift updates needed');
+        }
+      }
+    };
+
+    // Subscribe to Dawn's cart update events
+    window.subscribe(PUB_SUB_EVENTS.cartUpdate, (data) => {
+      console.log('Raw data from Dawn pub/sub:', data.cartData);
+      
+      // Dawn might pass data in different formats, let's handle them
+      let cart = null;
+      
+      if (data && data.cartData) {
+        cart = data.cartData;
+      } else if (data && data.items) {
+        cart = data;
+      } else if (data && typeof data === 'object') {
+        if (data.total_price !== undefined || data.item_count !== undefined) {
+          cart = data;
+        }
+      }
+      
+      if (cart && cart.items) {
+        console.log('cart items');
+        const nonGiftItems = cart.items.filter(item => {
+          return item.id !== GIFT_CONFIG.giftIds.luggageCover &&
+                item.id !== GIFT_CONFIG.giftIds.giftCard &&
+                item.id !== GIFT_CONFIG.giftIds.giftWrapping &&
+                item.id !== GIFT_CONFIG.giftIds.weekender &&
+                item.id !== GIFT_CONFIG.giftIds.duffel;
+        });
+
+        if (nonGiftItems.length === 0) {
+          console.log('updated cart empty');
+          const giftSection = document.querySelector('.cart__free-gift--outer');
+          const headerSection = document.querySelector('.drawer__header');
+          const ItemsSection = document.querySelector('cart-drawer-items');
+          const footerSection = document.querySelector('.drawer__footer');
+          if (giftSection) {
+            giftSection.style.display = "none";
+            headerSection.style.display = "none";
+            footerSection.style.display = "none";
+            ItemsSection.style.display = "none";
+          }
+        }
+      }
+
+      console.log('Extracted cart:', cart);
+      
+      if (cart) {
+        // Handle gift logic - always fetch fresh cart data
+        fetch('/cart.js')
+          .then(response => response.json())
+          .then(fetchedCart => {
+            console.log('Fallback cart fetch:', fetchedCart);
+            GiftManager.handleCartUpdate(fetchedCart);
+          })
+          .catch(error => {
+            console.error('Fallback cart fetch failed:', error);
+          });
+      }
+    });
+
+    window.GiftManager = GiftManager;
+    console.log('Gift Manager initialized with Dawn pub/sub system');
+  } else {
+    console.warn('Dawn pub/sub system not available. Make sure you are using Dawn theme.');
+  }
+});
+</script>

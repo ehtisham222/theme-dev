@@ -1,0 +1,203 @@
+
+  /* Landing Page Features Section Styles */
+  
+  .nobl-fet-section {
+    background: rgb(var(--color-background));
+    width: 100%;
+  }
+  
+  /* Main Section Heading */
+  .nobl-fet-main-heading {
+        font-size: 24px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 28px;
+    text-transform: uppercase;
+    padding-bottom: 20px;
+    color: rgb(var(--color-foreground));
+  }
+  
+  /* Features Grid */
+  .nobl-fet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 3rem;
+    margin-bottom: 2rem;
+  }
+  
+  /* Feature Item */
+  .nobl-fet-item {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  /* Feature Image */
+  .nobl-fet-image-wrapper {
+    width: 100%;
+    /* max-width: 280px; */
+    margin-bottom: 1rem;
+   
+    overflow: hidden;
+    background: rgb(var(--color-background-2, 248, 248, 248));
+    /* aspect-ratio: 4/3; */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .nobl-fet-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  
+  /* Feature Content */
+  .nobl-fet-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: center;
+  }
+  
+  /* Feature Heading */
+  .nobl-fet-heading {
+      
+   font-size: 18.2px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 26px;
+    line-height: 0px;
+  color: black;
+        letter-spacing: 0;
+
+  }
+  
+  /* Feature Description */
+  .nobl-fet-description {
+    font-size: 18.2px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 26px;
+    letter-spacing: 0;
+    color: black;
+    margin: 0;
+    text-align: left;
+  }
+  
+  /* Mobile-Only Bottom Image - Hidden on Desktop */
+  .nobl-fet-mobile-image {
+    display: none;
+    width: 100vw;
+    position: relative;
+    left: 50%;
+    right: 50%;
+    margin-left: -50vw;
+    margin-right: -50vw;
+    margin-top: 3rem;
+  }
+  
+  .nobl-fet-mobile-img {
+    width: 100%;
+    height: auto;
+    min-height: 300px;
+    object-fit: cover;
+    display: block;
+  }
+  
+  /* Desktop Responsive */
+  @media screen and (min-width: 990px) {
+   
+    
+    .nobl-fet-grid {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 3rem;
+    }
+    
+   
+    }
+  
+  
+  /* Tablet Responsive */
+  @media screen and (min-width: 750px) and (max-width: 989px) {
+  
+    
+    .nobl-fet-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3rem;
+    }
+  }
+  
+  /* Mobile Responsive */
+  @media screen and (max-width: 749px) {
+
+    
+    .nobl-fet-main-heading {
+      font-size: 18px;
+      margin: 0px;
+      font-weight: 700;
+      
+    }
+    
+    .nobl-fet-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+    
+    .nobl-fet-item {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    
+    .nobl-fet-image-wrapper {
+      max-width: 100%;
+      /* margin-bottom: 1.5rem; */
+      /* aspect-ratio: 1; */
+    }
+    
+    .nobl-fet-heading {
+      font-size: 14px;
+      margin-bottom: 0.8rem;
+      font-weight: 600;
+      color: black;
+      letter-spacing: 0;
+    }
+    
+    .nobl-fet-description {
+      font-size: 14px;
+      font-weight: 400;
+      color: black;
+      letter-spacing: 0;
+    }
+    
+    /* Show mobile image only on mobile */
+    .nobl-fet-mobile-image {
+      display: block;
+      margin-top: -4rem;
+    }
+  }
+  
+  /* Color Schemes */
+  .nobl-fet-section.color-background-1 {
+    background: rgb(var(--color-background));
+  }
+  
+  .nobl-fet-section.color-background-2 {
+    background: rgb(var(--color-background-2));
+  }
+  
+  .nobl-fet-section.color-inverse {
+    background: rgb(var(--color-inverse-background));
+  }
+  
+  .nobl-fet-section.color-inverse .nobl-fet-main-heading,
+  .nobl-fet-section.color-inverse .nobl-fet-heading {
+    color: rgb(var(--color-inverse-foreground));
+  }
+  
+  .nobl-fet-section.color-inverse  {
+    color: rgba(var(--color-inverse-foreground), 0.8);
+  }

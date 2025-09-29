@@ -1,0 +1,536 @@
+
+{{ 'template-collection.css' | asset_url | stylesheet_tag }}
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'component-search.css' | asset_url | stylesheet_tag }}
+{{ 'component-main-search.css' | asset_url | stylesheet_tag }}
+
+{%- if section.settings.enable_filtering or section.settings.enable_sorting -%}
+  {{ 'component-facets.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'facets.js' | asset_url }}" defer="defer"></script>
+   <script src="{{ 'tabs-main-search.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{% if section.settings.image_shape == 'blob' %}
+  {{ 'mask-blobs.css' | asset_url | stylesheet_tag }}
+{%- endif -%}
+
+<script src="{{ 'main-search.js' | asset_url }}" defer="defer"></script>
+
+
+
+{%- liquid
+  assign sort_by = search.sort_by | default: search.default_sort_by
+  assign terms = search.terms | escape
+  assign search_url = '?q=' | append: terms | append: '&options%5Bprefix%5D=last&sort_by=' | append: sort_by
+  
+  # Count results by type using the same logic as the original code
+  assign products_count = 0
+  assign articles_count = 0
+  assign pages_count = 0
+  
+  for item in search.results
+    case item.object_type
+      when 'product'
+        assign products_count = products_count | plus: 1
+      when 'article'
+        assign articles_count = articles_count | plus: 1
+      when 'page'
+        assign pages_count = pages_count | plus: 1
+    endcase
+  endfor
+  
+  # Apply global settings filters
+  unless settings.main_search_show_products
+    assign products_count = 0
+  endunless
+  
+  unless settings.main_search_show_blog_posts
+    assign articles_count = 0
+  endunless
+  
+  unless settings.main_search_show_pages
+    assign pages_count = 0
+  endunless
+  
+  # Determine default active tab based on settings
+  assign default_tab = settings.main_search_default_tab | default: 'products'
+  
+  # Validate default tab is actually available
+  if default_tab == 'products' and products_count == 0
+    if articles_count > 0
+      assign default_tab = 'blog-posts'
+    elsif pages_count > 0
+      assign default_tab = 'pages'
+    endif
+  elsif default_tab == 'blog-posts' and articles_count == 0
+    if products_count > 0
+      assign default_tab = 'products'
+    elsif pages_count > 0
+      assign default_tab = 'pages'
+    endif
+  elsif default_tab == 'pages' and pages_count == 0
+    if products_count > 0
+      assign default_tab = 'products'
+    elsif articles_count > 0
+      assign default_tab = 'blog-posts'
+    endif
+  endif
+-%}
+{% paginate search.results by 24 %}
+  <div class="template-search{% unless search.performed and search.results_count > 0 %} template-search--empty{% endunless %} section-{{ section.id }}-padding">
+    {%- if search.performed -%}
+      
+      <!-- Search Tabs Navigation with Global Settings -->
+      <div class="search-tabs">
+        <div class="search-tabs-inner">
+        {% if settings.main_search_show_products %}
+        <button class="search-tab{% if default_tab == 'products' %} active{% endif %}" data-tab="products">
+          {{ settings.search_products_label | default: 'Products' }}
+          {%- if products_count > 0 -%}
+           
+          {%- endif -%}
+        </button>
+        {% endif %}
+        {% if settings.main_search_show_blog_posts %}
+        <button class="search-tab{% if default_tab == 'blog-posts' %} active{% endif %}" data-tab="blog-posts">
+          {{ settings.search_blog_posts_label | default: 'Blog posts' }}
+          {%- if articles_count > 0 -%}
+            
+          {%- endif -%}
+        </button>
+        {% endif %}
+        {% if settings.main_search_show_pages %}
+        <button class="search-tab{% if default_tab == 'pages' %} active{% endif %}" data-tab="pages">
+          {{ settings.search_pages_label | default: 'Pages' }}
+          {%- if pages_count > 0 -%}
+          
+          {%- endif -%}
+        </button>
+        {% endif %}
+        </div>
+      </div>
+
+      <!-- Products Tab Content -->
+      {% if settings.main_search_show_products %}
+      <div class="search-tab-content{% if default_tab == 'products' %} active{% endif %}" id="products-content">
+        {%- if section.settings.enable_sorting
+          and section.settings.filter_type == 'vertical'
+          and search.filters != empty
+          and products_count > 0
+        -%}
+          <facet-filters-form class="facets facets-vertical-sort small-hide">
+            <form class="facets-vertical-form" id="FacetSortForm">
+              <div class="facet-filters sorting caption">
+                <div class="facet-filters__field">
+                  <div class="select custom-sort">
+                    <select
+                      name="sort_by"
+                      class="facet-filters__sort select__select caption-large"
+                      id="SortBy"
+                      aria-describedby="a11y-refresh-page-message"
+                    >
+                      
+                      {%- for option in search.sort_options -%}
+                        <option value="{{ option.value | escape }}"
+                          {% if option.value == search.sort_by %}selected{% endif %}
+                        >
+                          {{ option.name | escape }}
+                        </option>
+                      {%- endfor -%}
+                    </select>
+                    <span class="svg-wrapper">
+                      {{- 'icon-caret.svg' | inline_asset_content -}}
+                    </span>
+                    <div class="custom-sort-dropdown" bis_skin_checked="1"><span class="custom-sort-current">Sort by</span><span class="custom-sort-arrow"><svg class="icon icon-caret" viewBox="0 0 10 6"><path fill="currentColor" fill-rule="evenodd" d="M9.354.646a.5.5 0 0 0-.708 0L5 4.293 1.354.646a.5.5 0 0 0-.708.708l4 4a.5.5 0 0 0 .708 0l4-4a.5.5 0 0 0 0-.708" clip-rule="evenodd"></path></svg>
+</span></div>
+<div class="custom-sort-options" bis_skin_checked="1"><div class="custom-sort-option selected" data-value="relevance" bis_skin_checked="1">
+                          Relevance
+                        </div><div class="custom-sort-option" data-value="price-ascending" bis_skin_checked="1">
+                          Price, low to high
+                        </div><div class="custom-sort-option" data-value="price-descending" bis_skin_checked="1">
+                          Price, high to low
+                        </div></div>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </facet-filters-form>
+        {%- endif -%}
+
+        <div
+          {% if section.settings.filter_type == 'vertical' %}
+            class="facets-vertical page-width"
+          {% endif %}
+        >
+          {%- if search.filters != empty and products_count > 0 -%}
+            {%- if section.settings.enable_filtering or section.settings.enable_sorting -%}
+              <aside
+                aria-labelledby="verticalTitle"
+                class="facets-wrapper{% unless section.settings.enable_filtering %} facets-wrapper--no-filters{% endunless %}{% if section.settings.filter_type != 'vertical' %} page-width{% endif %}"
+                id="main-search-filters"
+                data-id="{{ section.id }}"
+              >
+                {% render 'facets',
+                  results: search,
+                  enable_filtering: section.settings.enable_filtering,
+                  enable_sorting: section.settings.enable_sorting,
+                  filter_type: section.settings.filter_type,
+                  paginate: paginate
+                %}
+              </aside>
+            {%- endif -%}
+          {%- endif -%}
+         <hr class="responsive-hr" style="margin-bottom: 8px; margin-top: 15px;">
+          <div class="product-grid-container" id="ProductGridContainer">
+            {%- comment -%} Active Filters Display Above Product Grid {%- endcomment -%}
+            {%- if search.performed and search.filters != empty -%}
+              <div class="active-filters-above-grid page-width">
+                {% render 'active-filter', results: search, filter_type: section.settings.filter_type %}
+              </div>
+            {%- endif -%}
+
+            {%- if products_count == 0 -%}
+              <div
+                class="template-search__results collection collection--empty{% if section.settings.filter_type != 'vertical' %} page-width{% endif %}"
+                id="product-grid"
+                data-id="{{ section.id }}"
+              >
+                <div class="loading-overlay gradient"></div>
+                <div class="title-wrapper center">
+                  <h2 class="title title--primary">
+                    No products found for "{{ terms }}"
+                  </h2>
+                </div>
+              </div>
+            {%- else -%}
+              <div
+                class="template-search__results collection{% if section.settings.filter_type != 'vertical' %} page-width{% endif %}"
+                id="product-grid"
+                data-id="{{ section.id }}"
+              >
+                <div class="loading-overlay gradient"></div>
+               
+                <ul
+                  class="grid product-grid grid--{{ section.settings.columns_mobile }}-col-tablet-down grid--{{ section.settings.columns_desktop }}-col-desktop"
+                  role="list"
+                >
+                  {%- assign skip_card_product_styles = false -%}
+                  {%- for item in search.results -%}
+                    {%- if item.object_type == 'product' -%}
+                      {% assign lazy_load = false %}
+                      {%- if forloop.index > 2 -%}
+                        {%- assign lazy_load = true -%}
+                      {%- endif -%}
+
+                      <li
+                        class="grid__item{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+                        {% if settings.animations_reveal_on_scroll %}
+                          data-cascade
+                        {% endif %}
+                      >
+                        {%- capture product_settings -%}{%- if section.settings.product_show_vendor -%}vendor,{%- endif -%}title,price{%- endcapture -%}
+                        {% render 'card-product',
+                          card_product: item,
+                          media_aspect_ratio: section.settings.image_ratio,
+                          image_shape: section.settings.image_shape,
+                          show_secondary_image: section.settings.show_secondary_image,
+                          show_vendor: section.settings.show_vendor,
+                          show_rating: section.settings.show_rating,
+                          lazy_load: lazy_load,
+                          skip_styles: skip_card_product_styles
+                        %}
+                        {%- assign skip_card_product_styles = true -%}
+                      </li>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+      <!-- END Products Tab Content -->
+
+      <!-- Blog Posts Tab Content -->
+      {% if settings.main_search_show_blog_posts %}
+      <div class="search-tab-content{% if default_tab == 'blog-posts' %} active{% endif %} page-width" id="blog-posts-content">
+        <div class="template-search__results collection{% if section.settings.filter_type != 'vertical' %} page-width{% endif %}">
+          {%- if articles_count == 0 -%}
+            <div class="title-wrapper center">
+              <h2 class="title title--primary">
+                No blog posts found for "{{ terms }}"
+              </h2>
+            </div>
+          {%- else -%}
+           
+            <ul
+              class="grid product-grid grid--{{ section.settings.columns_mobile }}-col-tablet-down grid--3-col-desktop"
+              role="list"
+              style="--grid-desktop-horizontal-spacing:60px;
+              --grid-desktop-vertical-spacing:60px;"
+            >
+              {%- for item in search.results -%}
+                {%- if item.object_type == 'article' -%}
+                  {% assign lazy_load = false %}
+                  {%- if forloop.index > 2 -%}
+                    {%- assign lazy_load = true -%}
+                  {%- endif -%}
+
+                  <li
+                    class="grid__item{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+                    {% if settings.animations_reveal_on_scroll %}
+                      data-cascade
+                    {% endif %}
+                  >
+                    {% render 'article-card',
+                      article: item,
+                      show_image: true,
+                      media_aspect_ratio: 1,
+                      show_excerpt: true,
+                      lazy_load: lazy_load
+                      
+                    %}
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </div>
+      </div>
+      {% endif %}
+      <!-- END Blog Posts Tab Content -->
+
+     <!-- Pages Tab Content -->
+{% if settings.main_search_show_pages %}
+<div class="search-tab-content{% if default_tab == 'pages' %} active{% endif %} page-width nobl-page-content" id="pages-content">
+  <div class="template-search__results collection{% if section.settings.filter_type != 'vertical' %} page-width{% endif %}">
+    {%- if pages_count == 0 -%}
+      <div class="title-wrapper center">
+        <h2 class="title title--primary">
+          No pages found for "{{ terms }}"
+        </h2>
+      </div>
+    {%- else -%}
+      <ul class="search-pages-list list-unstyled" role="list">
+        {%- for item in search.results -%}
+          {%- if item.object_type == 'page' -%}
+            <li class="nobl-pages-li">
+              <a href="{{ item.url }}" class="search-page-link">
+                {{ item.title | escape }}
+              </a>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</div>
+{% endif %}
+<!-- END Pages Tab Content -->
+
+    {%- endif -%}
+  </div>
+{% endpaginate %}
+{% if section.settings.image_shape == 'arch' %}
+  {{ 'mask-arch.svg' | inline_asset_content }}
+{%- endif -%}
+
+
+
+
+{% schema %}
+{
+  "name": "t:sections.main-search.name",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 4,
+      "label": "t:sections.main-search.settings.columns_desktop.label"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "default": "2",
+      "label": "t:sections.main-search.settings.columns_mobile.label",
+      "options": [
+        {
+          "value": "1",
+          "label": "t:sections.main-search.settings.columns_mobile.options__1.label"
+        },
+        {
+          "value": "2",
+          "label": "t:sections.main-search.settings.columns_mobile.options__2.label"
+        }
+      ]
+    },    
+    {
+      "type": "header",
+      "content": "t:sections.main-search.settings.header__1.content"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "t:sections.main-search.settings.image_ratio.options__1.label"
+        },
+        {
+          "value": "portrait",
+          "label": "t:sections.main-search.settings.image_ratio.options__2.label"
+        },
+        {
+          "value": "square",
+          "label": "t:sections.main-search.settings.image_ratio.options__3.label"
+        }
+      ],
+      "default": "adapt",
+      "label": "t:sections.main-search.settings.image_ratio.label"
+    },
+    {
+      "type": "select",
+      "id": "image_shape",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:sections.all.image_shape.options__1.label"
+        },
+        {
+          "value": "arch",
+          "label": "t:sections.all.image_shape.options__2.label"
+        },
+        {
+          "value": "blob",
+          "label": "t:sections.all.image_shape.options__3.label"
+        },
+        {
+          "value": "chevronleft",
+          "label": "t:sections.all.image_shape.options__4.label"
+        },
+        {
+          "value": "chevronright",
+          "label": "t:sections.all.image_shape.options__5.label"
+        },
+        {
+          "value": "diamond",
+          "label": "t:sections.all.image_shape.options__6.label"
+        },
+        {
+          "value": "parallelogram",
+          "label": "t:sections.all.image_shape.options__7.label"
+        },
+        {
+          "value": "round",
+          "label": "t:sections.all.image_shape.options__8.label"
+        }
+      ],
+      "default": "default",
+      "label": "t:sections.all.image_shape.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_secondary_image",
+      "default": false,
+      "label": "t:sections.main-search.settings.show_secondary_image.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "default": false,
+      "label": "t:sections.main-search.settings.show_vendor.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "default": false,
+      "label": "t:sections.main-search.settings.show_rating.label",
+      "info": "t:sections.main-search.settings.show_rating.info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.main-collection-product-grid.settings.header__1.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filtering",
+      "default": true,
+      "label": "t:sections.main-collection-product-grid.settings.enable_filtering.label",
+      "info": "t:sections.main-collection-product-grid.settings.enable_filtering.info"
+    },
+    {
+      "type": "select",
+      "id": "filter_type",
+      "options": [
+        {
+          "value": "horizontal",
+          "label": "t:sections.main-collection-product-grid.settings.filter_type.options__1.label"
+        },
+        {
+          "value": "vertical",
+          "label": "t:sections.main-collection-product-grid.settings.filter_type.options__2.label"
+        },
+        {
+          "value": "drawer",
+          "label": "t:sections.main-collection-product-grid.settings.filter_type.options__3.label"
+        }
+      ],
+      "default": "horizontal",
+      "label": "t:sections.main-collection-product-grid.settings.filter_type.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "default": true,
+      "label": "t:sections.main-collection-product-grid.settings.enable_sorting.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.main-search.settings.header__2.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "article_show_date",
+      "default": true,
+      "label": "t:sections.main-search.settings.article_show_date.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "article_show_author",
+      "default": false,
+      "label": "t:sections.main-search.settings.article_show_author.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 36
+    }
+  ]
+}
+{% endschema %}

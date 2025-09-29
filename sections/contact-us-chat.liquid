@@ -1,0 +1,278 @@
+{{ 'contactus-chat.css' | asset_url | stylesheet_tag }}
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="isolate{% unless section.settings.full_width %} page-width{% endunless %}">
+  <div class="custom-contact-section content-container color-{{ section.settings.color_scheme }} gradient{% if section.settings.full_width %} custom-contact--full-width content-container--full-width{% endif %} section-{{ section.id }}-padding">
+    <div class="custom-contact__wrapper {% if section.settings.full_width %} page-width{% endif %}">
+      <div class="custom-contact__blocks {{ section.settings.content_alignment }}">
+        
+        {% if section.settings.heading != blank %}
+          <h2 class="custom-contact__heading {{ section.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+            {{ section.settings.heading }}
+          </h2>
+        {% endif %}
+        
+        {% if section.settings.subheading != blank %}
+          <div class="custom-contact__subheading {% if section.settings.enable_custom_width_text %}subheading_custom-width{% endif %} {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            {% if section.settings.enable_custom_width_text %}style="--max-width-content:{{ section.settings.custom_width_text }}rem;"{% endif %}>
+            {{ section.settings.subheading }}
+          </div>
+        {% endif %}
+
+        <div class="contact-grid{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}" 
+          style="--blocks-top-space:{{ section.settings.blocks_top_spacing }}rem;
+          --blocks-top-space-mobile:{{ section.settings.blocks_top_spacing_mobile }}rem;">
+          {% for block in section.blocks %}
+            {% case block.type %}
+              {% when 'contact_option' %}
+                <div class="contact-option" {{ block.shopify_attributes }}>
+                  <div class="contact-option__icon">
+                    {% if block.settings.icon != blank %}
+                      <a {% if block.settings.link != blank %}href="{{ block.settings.link }}"{% endif %}>
+                        {{ block.settings.icon | image_url: width: 60 | image_tag: loading: 'lazy', width: 60, height: 60, class: 'contact-icon-image' }}
+                      </a>
+                    {% endif %}
+                  </div>
+                  
+                  <h3 class="contact-option__heading">
+                    <a {% if block.settings.link != blank %}href="{{ block.settings.link }}"{% endif %}>
+                      {{ block.settings.title }}
+                    </a>
+                  </h3>
+                  
+                  <div class="contact-option__content rte">
+                    {{ block.settings.text }}
+                  </div>
+                </div>
+            {% endcase %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Contact Options",
+  "tag": "section",
+  "class": "section custom-contact-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Contact Us"
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type":"checkbox",
+      "id":"enable_custom_width_text",
+      "label":"Enable Custom Width Subheading",
+      "default":true
+    },
+    {
+      "type":"range",
+      "id":"custom_width_text",
+      "label":"Custom Width Text",
+      "default":104,
+      "min":40,
+      "max":140,
+      "step": 1,
+      "unit": "rem"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        {
+          "value": "h2",
+          "label": "Small"
+        },
+        {
+          "value": "h1",
+          "label": "Medium"
+        },
+        {
+          "value": "h0",
+          "label": "Large"
+        }
+      ],
+      "default": "h1",
+      "label": "Heading size"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center",
+      "label": "Content alignment"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "default": true,
+      "label": "Make section full width"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#000000"
+    },
+    {
+      "type":"range",
+      "id":"blocks_top_spacing",
+      "label":"Blocks Top Spacing",
+      "default":8,
+      "min":0,
+      "max":30,
+      "step": 1,
+      "unit": "rem"
+    },
+    {
+      "type":"range",
+      "id":"blocks_top_spacing_mobile",
+      "label":"Blocks Top Spacing Mobile",
+      "default":5,
+      "min":0,
+      "max":30,
+      "step": 1,
+      "unit": "rem"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 10
+    },
+    {
+      "type": "checkbox",
+      "id": "hover_effect",
+      "default": true,
+      "label": "Enable hover effect"
+    },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 52
+    }
+  ],
+  "blocks": [
+    {
+      "type": "contact_option",
+      "name": "Contact Option",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Live Chat"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Message us instantly from anywhere on your journey.</p>"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Icon image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Contact Options",
+      "blocks": [
+        {
+          "type": "contact_option"
+        },
+        {
+          "type": "contact_option",
+          "settings": {
+            "title": "Email Us",
+            "text": "<p>Send us a message and we'll get back to you.</p>"
+          }
+        },
+        {
+          "type": "contact_option",
+          "settings": {
+            "title": "Call Us",
+            "text": "<p>Speak with our customer service team directly.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

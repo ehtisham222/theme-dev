@@ -1,0 +1,115 @@
+.custom-rich-text.content-container {
+    background: #faf7f3;
+}
+
+.custom-rich-text .rich-text__heading {
+    letter-spacing: 0.1em;
+}
+
+.custom-rich-text .prose p {
+    font-size:1.6rem;
+}
+
+.custom-rich-text .rich-text__blocks {
+    max-width: unset;
+}
+
+.custom-rich-text .button {
+    border-radius: 999px;
+    text-transform: uppercase;
+}
+
+.custom-rich-text .button:after {
+    border-radius: 999px;
+}
+
+.custom-rich-text .rich-text__buttons .button {
+    position: relative;
+    overflow: hidden;
+    color: black;
+    background: transparent;
+    border: 2px solid black;
+    z-index: 1;
+    transition: color 0.3s ease;
+}
+
+.custom-rich-text .rich-text__buttons .button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: black;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+    z-index: -1;
+}
+
+.custom-rich-text .rich-text__buttons .button::after {
+    box-shadow: unset;
+    border: 1px solid rgb(219 209 209);
+}
+
+.custom-rich-text .rich-text__buttons .button:hover::before {
+    transform: scaleX(1);
+}
+
+.custom-rich-text .rich-text__buttons .button:hover {
+    color: white;
+}
+
+.custom-rich-text .rich-text__buttons .button:hover::after {
+    border: none;
+
+}
+
+.custom-rich-text .rich-text__buttons .button {
+    border: none;
+}
+
+.custom-rich-text .custom__image img {
+    width: 100%;
+}
+
+.custom-rich-text .rich-text__text.rte p{
+    font-size:16px;
+}
+
+.custom-rich-text .button_.button--secondary {
+    position: relative;
+    display: inline-block;
+    color: black;
+    outline: 1px solid rgb(223, 223, 223);
+    background-color: transparent;
+    padding: 9px 27px;
+    font-size: 15px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    overflow: hidden;
+    z-index: 1;
+    transition: color 0.3s ease;
+    border-radius: 60px;
+    text-decoration: none;
+}
+
+.custom-rich-text .button_.button--secondary::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: black;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.4s ease, transform-origin 0s;
+    z-index: -1;
+}
+
+.custom-rich-text .button_.button--secondary:hover::before {
+    transform: scaleX(1);
+    transform-origin: left;
+}
+
+.custom-rich-text .button_.button--secondary:hover {
+    color: white;
+}
+.richtext_custom_with{
+  max-width:var(--richtext-max-width);
+}

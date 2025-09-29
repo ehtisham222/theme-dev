@@ -1,0 +1,138 @@
+.blog-articles {
+  display: grid;
+  grid-gap: 1rem;
+  column-gap: var(--grid-mobile-horizontal-spacing);
+  row-gap: var(--grid-mobile-vertical-spacing);
+}
+
+.blog-articles .card-wrapper {
+  width: 100%;
+}
+
+
+a.article-card__readmore {
+    text-decoration: none;
+    color: #282828;
+}
+
+@media screen and (min-width: 750px) {
+
+  .blog-articles__article.article.first--article{
+      width: 100%;
+      min-width: 100%;
+      grid-column-start: 1;
+      grid-column-end: 4;
+  }
+  .blog-articles__article.article.content--over_media.full--width_article .article-card__excerpt {
+    display: none;
+  }
+  .blog-articles__article.article.content--over_media.full--width_article .card__inner {
+    height: 400px;
+    vertical-align: middle;
+  }
+  .blog-articles__article.article.first--article.content--over_media .card__content {
+    position: absolute;
+    bottom: 0;
+    padding: 20px 50px;
+    max-width: 76.8rem;
+  }
+  .blog-articles__article.article.first--article.content--over_media .card__content .card__heading{
+    font-size: 28px;
+    text-transform: unset;
+    font-weight: 500;
+    line-height: normal;
+    letter-spacing: 2.79688px;
+  }
+  .blog-articles__article.article.first--article.content--over_media .card__content *:not(.prestige-btn){
+    color: white;
+  }
+  .blog-articles__article.article.first--article.content--over_media .card__content .card__heading a:after {
+    content: unset;
+  }
+  a.article-card__readmore.prestige-btn.prestige-btn-white {
+    padding: 10px 26px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    display:inline-block;
+    margin-top: 30px;
+    margin-bottom: 10px;
+  }
+  .blog-articles {
+    grid-template-columns: 1fr 1fr 1fr;
+    column-gap: var(--grid-desktop-horizontal-spacing);
+    row-gap: var(--grid-desktop-vertical-spacing);
+  }
+
+  .blog-articles--collage > *:nth-child(3n + 1),
+  .blog-articles--collage > *:nth-child(3n + 2):last-child {
+    grid-column: span 2;
+    text-align: center;
+  }
+
+  .blog-articles--collage > *:nth-child(3n + 1) .card,
+  .blog-articles--collage > *:nth-child(3n + 2):last-child .card {
+    text-align: center;
+  }
+
+  .blog-articles--collage > *:nth-child(3n + 1) .article-card__image--small .ratio::before,
+  .blog-articles--collage > *:nth-child(3n + 2):last-child .article-card__image--small .ratio::before {
+    padding-bottom: 22rem;
+  }
+
+  .blog-articles--collage > *:nth-child(3n + 1) .article-card__image--medium .ratio::before,
+  .blog-articles--collage > *:nth-child(3n + 2):last-child .article-card__image--medium .ratio::before {
+    padding-bottom: 44rem;
+  }
+
+  .blog-articles--collage > *:nth-child(3n + 1) .article-card__image--large .ratio::before,
+  .blog-articles--collage > *:nth-child(3n + 2):last-child .article-card__image--large .ratio::before {
+    padding-bottom: 66rem;
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .blog-articles--collage > *:nth-child(3n + 1) .article-card__image--small .ratio .ratio::before,
+  .blog-articles--collage > *:nth-child(3n + 2):last-child .article-card__image--small .ratio .ratio::before {
+    padding-bottom: 27.5rem;
+  }
+
+  .blog-articles--collage > *:nth-child(3n + 1) .article-card__image--medium .ratio::before,
+  .blog-articles--collage > *:nth-child(3n + 2):last-child .article-card__image--medium .ratio::before {
+    padding-bottom: 55rem;
+  }
+
+  .blog-articles--collage > *:nth-child(3n + 1) .article-card__image--large .ratio::before,
+  .blog-articles--collage > *:nth-child(3n + 2):last-child .article-card__image--large .ratio::before {
+    padding-bottom: 82.5rem;
+  }
+}
+.main-blog .pagination-wrapper ul li {
+    border-bottom: 1px solid #dfdfdf;
+    margin-right: 0 !important;
+    max-width: 6rem;
+}
+.main-blog .pagination-wrapper ul li a.pagination__item.pagination__item--current.light {
+    box-shadow: 0 1px, inset 0 -2px;
+}
+.main-blog .pagination__item--current:after,
+.main-blog  .pagination__item:hover:after{
+    content:unset;
+}
+.main-blog .pagination-wrapper{
+    margin-top: 3rem;
+}
+@media screen and (max-width:749px){
+  .main-blog .pagination-wrapper{
+    margin-top: 2rem;
+  }
+  .main-blog .pagination-wrapper ul li {
+    max-width: 4.2rem;
+  }
+  .blog-articles__article.article.first--article .card__heading {
+    font-size: 18px;
+    text-transform: uppercase;
+    letter-spacing: 0;
+    font-weight: bolder;
+    line-height: 1.5;
+  }
+}

@@ -1,0 +1,615 @@
+{{ 'section-dynamic-variant-blocks.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  {% if section.settings.enable_custom_height %}
+    .dynamic-variant-blocks__media {
+      height: {{ section.settings.image_height_mobile }}px;
+    }
+
+    @media screen and (min-width: 750px) {
+      .dynamic-variant-blocks__media {
+        height: {{ section.settings.image_height_desktop }}px;
+      }
+    }
+  {% endif %}
+
+  {% if section.settings.enable_parallax %}
+    .dynamic-variant-blocks__media img {
+      object-position: {{ section.settings.focal_point }};
+    }
+  {% endif %}
+{%- endstyle -%}
+
+{{ 'section-dynamic-variant-blocks.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  {% if section.settings.enable_custom_height %}
+    .dynamic-variant-blocks__media {
+      height: {{ section.settings.image_height_mobile }}px;
+    }
+
+    @media screen and (min-width: 750px) {
+      .dynamic-variant-blocks__media {
+        height: {{ section.settings.image_height_desktop }}px;
+      }
+    }
+  {% endif %}
+
+  {% if section.settings.enable_parallax %}
+    .dynamic-variant-blocks__media img {
+      object-position: {{ section.settings.focal_point }};
+    }
+  {% endif %}
+{%- endstyle -%}
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant.id | append: ''
+  assign has_exact_match = false
+  
+  # First pass: Check if current variant matches any block
+  for block in section.blocks
+    assign block_variant = block.settings.block_id | append: ''
+    if current_variant == block_variant
+      assign has_exact_match = true
+      break
+    endif
+  endfor
+-%}
+
+<section 
+  id="dynamic-variant-blocks-{{ section.id }}"
+  class="dynamic-variant-blocks{% if section.settings.enable_full_width %} dynamic-variant-blocks--full-width{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+  data-section-id="{{ section.id }}">
+  
+  <div class="dynamic-variant-blocks__inner section-{{ section.id }}-padding color-{{ section.settings.color_scheme }} gradient">
+    
+    {% if section.settings.heading != blank or section.settings.description != blank %}
+      <div class="{% if section.settings.enable_full_width %}page-width{% else %}container{% endif %}">
+        <div class="dynamic-variant-blocks__header text-{{ section.settings.text_alignment }}">
+          {% if section.settings.heading != blank %}
+            <h2 class="dynamic-variant-blocks__heading {{ section.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+              {{ section.settings.heading }}
+            </h2>
+          {% endif %}
+          
+          {% if section.settings.description != blank %}
+            <div class="dynamic-variant-blocks__description rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+              {{ section.settings.description }}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="dynamic-variant-blocks__content{% if section.settings.enable_full_width %} page-width dynamic-variant-blocks__content--full-width{% endif %}">
+      
+      {% for block in section.blocks %}
+        {%- liquid
+          assign block_variant = block.settings.block_id | append: ''
+          assign is_default = block.settings.is_default
+          assign should_show = false
+          
+          # Show if current variant matches this block's variant
+          if current_variant == block_variant
+            assign should_show = true
+          # Show default block if no exact match was found
+          elsif has_exact_match == false and is_default
+            assign should_show = true
+          endif
+        -%}
+
+        <div class="dynamic-variant-blocks__item{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+             {{ block.shopify_attributes }}
+             data-variant-id="{{ block_variant }}"
+             data-default="{{ is_default }}"
+             data-current-variant="{{ current_variant }}"
+             data-has-exact-match="{{ has_exact_match }}"
+             style="{% if should_show %}display:block;{% else %}display:none;{% endif %}"
+             {% if settings.animations_reveal_on_scroll %}
+               data-cascade
+               style="--animation-order: {{ forloop.index }};"
+             {% endif %}>
+          
+          <div class="dynamic-variant-blocks__media{% if section.settings.enable_rounded_corners %} dynamic-variant-blocks__media--rounded{% endif %}{% if section.settings.enable_shadow %} dynamic-variant-blocks__media--shadow{% endif %}">
+            
+            {% comment %} Desktop Image {% endcomment %}
+            {% if block.settings.desktop_image != blank %}
+              <div class="dynamic-variant-blocks__image dynamic-variant-blocks__image--desktop">
+                <div class=" media--transparent media--{{ section.settings.image_ratio }}{% if section.settings.enable_zoom %} media--hover-effect{% endif %}">
+                  {%- liquid
+                    assign image_height = block.settings.desktop_image.width | divided_by: block.settings.desktop_image.aspect_ratio
+                    if section.settings.image_ratio == 'adapt'
+                      assign sizes = '100vw'
+                    else
+                      assign sizes = '100vw'
+                    endif
+                    
+                    assign loading = 'lazy'
+                    if forloop.index <= 2
+                      assign loading = 'eager'
+                    endif
+                  -%}
+                  
+                  {% if section.settings.enable_link and block.settings.link_url != blank %}
+                    <a href="{{ block.settings.link_url }}" class="dynamic-variant-blocks__link">
+                  {% endif %}
+                  
+                  {{
+                    block.settings.desktop_image
+                    | image_url: width: 2000
+                    | image_tag:
+                      loading: loading,
+                      width: block.settings.desktop_image.width,
+                      height: image_height,
+                      class: 'motion-reduce',
+                      sizes: sizes,
+                      widths: '375, 550, 750, 1100, 1500, 1780, 2000, 3000',
+                      alt: block.settings.image_alt | default: block.settings.desktop_image.alt | escape
+                  }}
+                  
+                  {% if section.settings.enable_link and block.settings.link_url != blank %}
+                    </a>
+                  {% endif %}
+                </div>
+              </div>
+            {% endif %}
+
+            {% comment %} Mobile Image {% endcomment %}
+            {% if block.settings.mobile_image != blank %}
+              <div class="dynamic-variant-blocks__image dynamic-variant-blocks__image--mobile">
+                <div class=" media--transparent media--{{ section.settings.mobile_image_ratio }}{% if section.settings.enable_zoom %} media--hover-effect{% endif %}">
+                  {%- liquid
+                    assign mobile_image_height = block.settings.mobile_image.width | divided_by: block.settings.mobile_image.aspect_ratio
+                    assign mobile_sizes = '100vw'
+                    
+                    assign loading = 'lazy'
+                    if forloop.index <= 2
+                      assign loading = 'eager'
+                    endif
+                  -%}
+                  
+                  {% if section.settings.enable_link and block.settings.link_url != blank %}
+                    <a href="{{ block.settings.link_url }}" class="dynamic-variant-blocks__link">
+                  {% endif %}
+                  
+                  {{
+                    block.settings.mobile_image
+                    | image_url: width: 1500
+                    | image_tag:
+                      loading: loading,
+                      width: block.settings.mobile_image.width,
+                      height: mobile_image_height,
+                      class: 'motion-reduce',
+                      sizes: mobile_sizes,
+                      widths: '375, 550, 750, 1100, 1500',
+                      alt: block.settings.image_alt | default: block.settings.mobile_image.alt | escape
+                  }}
+                  
+                  {% if section.settings.enable_link and block.settings.link_url != blank %}
+                    </a>
+                  {% endif %}
+                </div>
+              </div>
+            {% endif %}
+
+            {% comment %} Overlay Content {% endcomment %}
+            {% if block.settings.overlay_heading != blank or block.settings.overlay_text != blank or block.settings.button_text != blank %}
+              <div class="dynamic-variant-blocks__overlay color-{{ section.settings.overlay_color_scheme }} gradient">
+                <div class="dynamic-variant-blocks__overlay-content text-{{ section.settings.overlay_text_alignment }}">
+                  
+                  {% if block.settings.overlay_heading != blank %}
+                    <h3 class="dynamic-variant-blocks__overlay-heading h4">
+                      {{ block.settings.overlay_heading }}
+                    </h3>
+                  {% endif %}
+                  
+                  {% if block.settings.overlay_text != blank %}
+                    <div class="dynamic-variant-blocks__overlay-text rte">
+                      {{ block.settings.overlay_text }}
+                    </div>
+                  {% endif %}
+                  
+                  {% if block.settings.button_text != blank %}
+                    <a href="{{ block.settings.button_link | default: '#' }}" 
+                       class="button{% if section.settings.button_style == 'secondary' %} button--secondary{% else %} button--primary{% endif %}">
+                      {{ block.settings.button_text }}
+                    </a>
+                  {% endif %}
+                  
+                </div>
+              </div>
+            {% endif %}
+
+          </div>
+        </div>
+      {% endfor %}
+      
+    </div>
+  </div>
+</section>
+
+
+
+{% schema %}
+{
+  "name": "Dynamic Variant Blocks",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Dynamic Content"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        {
+          "value": "h2",
+          "label": "Small"
+        },
+        {
+          "value": "h1",
+          "label": "Medium"
+        },
+        {
+          "value": "h0",
+          "label": "Large"
+        }
+      ],
+      "default": "h1",
+      "label": "Heading size"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center",
+      "label": "Text alignment"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_full_width",
+      "label": "Make section full width",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Desktop Images"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "Adapt to image"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        }
+      ],
+      "default": "adapt",
+      "label": "Desktop image ratio"
+    },
+    {
+      "type": "header",
+      "content": "Mobile Images"
+    },
+    {
+      "type": "select",
+      "id": "mobile_image_ratio",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "Adapt to image"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape"
+        },
+        {
+          "value": "square",
+          "label": "Square"
+        }
+      ],
+      "default": "adapt",
+      "label": "Mobile image ratio"
+    },
+    {
+      "type": "header",
+      "content": "Image Effects"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_zoom",
+      "label": "Enable hover zoom effect",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_rounded_corners",
+      "label": "Enable rounded corners",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_shadow",
+      "label": "Enable shadow",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_height",
+      "label": "Enable custom image height",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "image_height_desktop",
+      "min": 200,
+      "max": 800,
+      "step": 50,
+      "unit": "px",
+      "label": "Desktop image height",
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "image_height_mobile",
+      "min": 150,
+      "max": 600,
+      "step": 25,
+      "unit": "px",
+      "label": "Mobile image height",
+      "default": 250
+    },
+    {
+      "type": "header",
+      "content": "Overlay Settings"
+    },
+    {
+      "type": "select",
+      "id": "overlay_text_alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center",
+      "label": "Overlay text alignment"
+    },
+    {
+      "type": "color_scheme",
+      "id": "overlay_color_scheme",
+      "default": "scheme-1",
+      "label": "Overlay color scheme"
+    },
+    {
+      "type": "header",
+      "content": "Button Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_link",
+      "label": "Make images clickable",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "options": [
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        }
+      ],
+      "default": "primary",
+      "label": "Button style"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "default": "scheme-1",
+      "label": "Color scheme"
+    },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "block",
+      "name": "Variant Block",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Variant Settings"
+        },
+        {
+          "type": "text",
+          "id": "block_id",
+          "label": "Variant ID",
+          "info": "Enter the variant ID for which this block should be displayed"
+        },
+        {
+          "type": "checkbox",
+          "id": "is_default",
+          "label": "Default Block",
+          "default": false,
+          "info": "Check this box if this block should be displayed by default when no variant ID is present in the URL"
+        },
+        {
+          "type": "header",
+          "content": "Images"
+        },
+        {
+          "type": "image_picker",
+          "id": "desktop_image",
+          "label": "Desktop Image"
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Mobile Image"
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image alt text",
+          "info": "Custom alt text for accessibility"
+        },
+        {
+          "type": "header",
+          "content": "Overlay Content"
+        },
+        {
+          "type": "text",
+          "id": "overlay_heading",
+          "label": "Overlay heading"
+        },
+        {
+          "type": "richtext",
+          "id": "overlay_text",
+          "label": "Overlay text"
+        },
+        {
+          "type": "header",
+          "content": "Button"
+        },
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Button text"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button link"
+        },
+        {
+          "type": "url",
+          "id": "link_url",
+          "label": "Image link URL",
+          "info": "Make the entire image clickable (requires 'Make images clickable' to be enabled)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Dynamic Variant Blocks",
+      "blocks": [
+        {
+          "type": "block",
+          "settings": {
+            "is_default": true
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

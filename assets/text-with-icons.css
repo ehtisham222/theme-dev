@@ -1,0 +1,270 @@
+.text-with__icons .wrapper {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 50px;
+    padding: 30px 0 60px 0;
+    align-items:center;
+}
+.text-with__icons_bar .image-wrapper {
+    display: flex;
+}
+.text-with__icons .icons {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 25px;
+    flex-basis: 50%;
+    height:fit-content;
+    flex-wrap: wrap;
+}
+
+.text-with_icons-vertical.text-with__icons.container .heading{
+  font-size: 28px;
+  margin-bottom: 5px;
+  letter-spacing:0.1em;
+}
+.text-with_icons-vertical.text-with__icons .icons__title p{
+  font-weight: 400;
+  letter-spacing: 0;
+  margin-top: 0;
+  font-size: 16px;
+}
+.text-with_icons-vertical.text-with__icons .wrapper{
+    flex-direction: column;
+    gap: 28px;
+    justify-content: space-between;
+    padding: 30px 0 36px;
+}
+.text-with_icons-vertical.text-with__icons .image-with__text{
+  text-align: center;
+}
+.text-with_icons-vertical.text-with__icons .icons{
+  justify-content: space-between;
+  width:100%;
+}
+.text-with__icons.container .item {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex-basis: 21%;
+}
+.item.item-with_large_image {
+    justify-content: flex-start !important;
+}
+.item.item-with_large_image .icons__content p {
+    margin-top: 5px;
+}
+.text-with__icons .image-with__text {
+    flex-basis: 50%;
+    min-width: 320px;
+}
+
+.text-with__icons .image-with__text .sub__heading p {
+    margin-top: 0;
+    font-size: 16px;
+    color: #000;
+    margin-bottom: 21px;
+}
+
+.text-with__icons.container .heading {
+    margin-bottom: 18px;
+    margin-top:0;
+}
+
+.text-with__icons .icons__title p {
+    font-size: 15px;
+    line-height: 1.7;
+    font-weight: 500;
+    text-transform: capitalize;
+    text-wrap: wrap;
+    text-align: center;
+    letter-spacing: 1.5px;
+    margin-bottom: 0;
+}
+
+.text-with__icons .text__button {
+    /* background: black;
+    color: white; */
+    text-decoration: none;
+    padding: 10px;
+    border-radius: 40px;
+    width: 100%;
+    display: inline-block;
+    text-align: center;
+    max-width: 280px;
+    letter-spacing: 0.15em;
+}
+
+.text-with__icons.container {
+    background: #faf7f3;
+}
+
+.text-with__icons .icons.mobile {
+    display: none;
+}
+
+.text-with__icons_bar {
+    background: #f8f6f0;
+    padding-block: 10px;
+}
+
+.text-with__icons_bar .icons__title p {
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.text-with__icons_bar .items {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+}
+
+.text-with__icons_bar .item {
+    display: flex !important;
+    align-items: anchor-center !important;
+    gap: 10px;
+}
+@supports (-webkit-touch-callout: none) {
+  .text-with__icons_bar .item {
+      align-items: center !important;
+  }
+}
+
+.text-with__icons.stack_row .wrapper {
+    flex-direction: column;
+    gap: 10px;
+}
+.text-with__icons.stack_row .image-with__text {
+    text-align: center;
+}
+.text-with__icons.stack_row .icons {
+    justify-content: space-around;
+    gap: 40px;
+    flex-basis: min(300px, 25% - 45px);
+    flex-wrap: wrap;
+}
+
+.image--large-wrapper img.constrained-image{
+      max-width: 100%;
+      height: auto;
+}
+@media screen and (min-width:1280px){
+  .text-with_icons-vertical.text-with__icons .wrapper{
+        padding: 48px 0 48px;
+  }
+  .vertical.text-with_icons-vertical .page-width {
+    max-width: calc(1360px + 10rem);
+    /* padding: 0; */
+  }
+}
+@media screen and (min-width:1340px){
+  .image--large-wrapper img.constrained-image{
+        max-width: 200px;
+        height: auto;
+  }
+}
+@media screen and (max-width: 700px) {
+  .text-with__icons_bar .item {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .text-with__icons .text__button{
+        margin-top: 25px;
+  }
+  .text-with__icons_bar .icons__title p {
+    margin: 0;
+}
+  .text-with__icons_bar{
+    padding-block: 14.3px;
+  }
+  .text-with__icons_bar .icons__title p {
+    font-size: 8px;
+  }
+  .text-with_icons-vertical.text-with__icons.container .heading{
+    font-size: 21px;
+    margin-bottom: 20px;
+    letter-spacing:0.1em;
+  }
+  .text-with_icons-vertical.text-with__icons.container .item{
+    justify-content: flex-start;
+  }
+  .text-with__icons .image-wrapper img {
+    max-width: var(--mobile-max-width);
+    height: calc(var(--mobile-max-width) + 10px);
+    object-fit: contain;
+  }
+    .text-with__icons .wrapper {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .text-with__icons .icons.desktop {
+        display: none;
+    }
+
+    .text-with__icons .icons.mobile {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+    .text-with__icons.stack_row .icons {
+        display: flex;
+    }
+}
+@media screen and (max-width:480px){
+  .image--large-wrapper img.constrained-image {
+    max-width: 150px !important;
+    height: auto !important;
+    width: 100% !important;
+    object-fit: unset !important;
+  }
+  .image-wrapper.image--large-wrapper {
+    width: 100%;
+  }
+}
+
+@media screen and (max-width:1185px) and (min-width:750px){
+  .text-with__icons.container.horizontal .item {
+    flex-basis: calc(50% - 15px);
+  }
+}
+
+@media screen and (min-width:750px){
+  .text-with__icons .icons{
+align-items: flex-start;
+}
+.text-with__icons.container .item{
+gap: 0.3rem;
+}
+}
+.horizontal.text-with__icons.container .heading{
+  letter-spacing: 0.1em;
+}
+@media screen and (min-width:1186px) {
+  .horizontal.text-with__icons .wrapper{
+            display: grid;
+        gap: 0;
+        grid-template-columns: 1.5fr 2fr;
+      padding: 65px 0 85px;
+  }
+  .horizontal.text-with__icons .image-with__text{
+      flex-basis: 45%;
+  }
+  .horizontal.text-with__icons .icons{
+      justify-content: center;
+      gap: 30px;
+      flex-basis: 51%;
+  }
+  .horizontal.text-with__icons.container .item{
+      flex-basis: 17%;
+  }
+}
+@media(max-width: 787px){
+  .template--collection .item .image-wrapper .constrained-image{
+  height: 32px !important;
+  width: 32px !important;
+}
+
+}

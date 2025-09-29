@@ -1,0 +1,201 @@
+{{ 'component-landing-pg-features.css' | asset_url | stylesheet_tag }}
+
+
+<!-- Landing Page Features Section -->
+<div class="nobl-fet-section{% if section.settings.color_scheme %} color-{{ section.settings.color_scheme }}{% endif %}" 
+     style="padding-top: {{ section.settings.padding_top }}px;">
+  
+  <div class="nobl-fet-container page-width cst-1500-conatiner">
+    
+    <!-- Main Section Heading -->
+    {% if section.settings.main_heading != blank %}
+      <h2 class="nobl-fet-main-heading">{{ section.settings.main_heading }}</h2>
+    {% endif %}
+    
+    <!-- Features Grid -->
+    {% if section.blocks.size > 0 %}
+      <div class="nobl-fet-grid">
+        {% for block in section.blocks %}
+          <div class="nobl-fet-item" {{ block.shopify_attributes }}>
+            
+            <!-- Feature Image -->
+            {% if block.settings.image != blank %}
+                <div class="nobl-fet-image-wrapper">
+                    <img 
+                    src="{{ block.settings.image | img_url: 'master' }}" 
+                    alt="{{ block.settings.heading | escape }}" 
+                    class="nobl-fet-image"
+                    loading="lazy"
+                    >
+                </div>
+                {% endif %}
+
+            
+            <!-- Feature Content -->
+            <div class="nobl-fet-content">
+              
+              <!-- Feature Heading -->
+              {% if block.settings.heading != blank %}
+                <h3 class="nobl-fet-heading">{{ block.settings.heading }}</h3>
+              {% endif %}
+              
+              <!-- Feature Description -->
+              {% if block.settings.description != blank %}
+                <p class="nobl-fet-description">{{ block.settings.description }}</p>
+              {% endif %}
+              
+            </div>
+            
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    
+    <!-- Mobile-Only Bottom Image -->
+    {% if section.settings.mobile_image != blank %}
+      <div class="nobl-fet-mobile-image">
+        {{ section.settings.mobile_image | image_url: width: 750 | image_tag: 
+           alt: 'Features mobile image',
+           class: 'nobl-fet-mobile-img',
+           loading: 'lazy' }}
+      </div>
+    {% endif %}
+    
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Landing page Features",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "main_heading",
+      "label": "Main heading",
+      "default": "FEATURES"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile-only bottom image",
+      "info": "This image will only show on mobile devices at full width"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "options": [
+        {
+          "value": "background-1",
+          "label": "Background 1"
+        },
+        {
+          "value": "background-2",
+          "label": "Background 2"
+        },
+        {
+          "value": "inverse",
+          "label": "Inverse"
+        }
+      ],
+      "default": "background-1",
+      "label": "Color scheme"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Feature image"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Feature heading",
+          "default": "Feature Title"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Feature description",
+          "default": "Add a description of your feature here."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Landing page Features",
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "heading": "Hands-Free Sips",
+            "description": "Cup holder = no spills, no hassle."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "heading": "Phone Holder",
+            "description": "Scroll or stream, hands-free, right from the handle."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "heading": "TSA-Approved Locks",
+            "description": "Secure. Compliant. Stress-free travel."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "heading": "Glide Like Air",
+            "description": "Roll smooth in any direction, zero drag."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "heading": "Charging Port",
+            "description": "Power up on the go with USB + USB-C."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "heading": "Front Pocket",
+            "description": "Quick-access storage for laptop and travel musts."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

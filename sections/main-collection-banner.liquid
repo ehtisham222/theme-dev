@@ -1,0 +1,233 @@
+{% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
+{{ 'component-collection-hero.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  @media screen and (max-width: 749px) {
+    .collection-hero--with-image .collection-hero__inner {
+      /* padding-bottom: calc({{ settings.media_shadow_vertical_offset | at_least: 0 }}px + 2rem); */
+    }
+  }
+{%- endstyle -%}
+{% assign collection_image = section.settings.image %}
+
+<div class="collection-hero{% if section.settings.show_collection_image and collection_image %} collection-hero--with-image{% endif %} color-{{ section.settings.color_scheme }} gradient">
+  <div class="collection-hero__inner {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
+    {% if section.settings.show_collection_title == true or section.settings.show_collection_description == true %}
+      <div class="collection-hero__text-wrapper">
+        {% if section.settings.show_collection_title == true %}
+          <h1 class="collection-hero__title">
+            <span class="visually-hidden">{{ 'sections.collection_template.title' | t }}: </span>
+            {{- collection.title | escape -}}
+          </h1>
+        {% endif %}
+        {%- if section.settings.show_collection_description -%}
+          <div class="collection-hero__description rte">{{ collection.description }}</div>
+        {%- endif -%}
+      </div>
+    {% endif %}
+
+    {%- if section.settings.show_collection_image and collection_image -%}
+        {%- if section.settings.show_breadcrumb -%}
+          <nav class="breadcrumb breadcrumb--floating" aria-label="{{ 'general.breadcrumb.label' | t | escape }}">
+            <ul class="breadcrumb__list unstyled-list">
+              <li class="breadcrumb__list-item">
+                <a href="{{ routes.root_url }}" class="smallcaps {% unless show_image %}link-faded{% endunless %}">{{ 'general.breadcrumb.home' | t }}</a>
+              </li>
+      
+              <li class="breadcrumb__list-item">
+                <a href="{{ routes.all_products_collection_url }}" class="smallcaps {% unless show_image %}link-faded{% endunless %}">{{ 'general.breadcrumb.shop' | t }}</a>
+              </li>
+      
+              <li class="breadcrumb__list-item">
+                <a href="{{ collection.url }}" aria-current="page" class="smallcaps {% unless show_image %}link-faded{% endunless %}">{{ collection.title }}</a>
+              </li>
+            </ul>
+          </nav>
+        {%- endif -%}
+      <div class="collection-hero__image-container media gradient">
+        <img
+          srcset="
+            {%- if collection_image.width >= 165 -%}{{ collection_image | image_url: width: 165 }} 165w,{%- endif -%}
+            {%- if collection_image.width >= 360 -%}{{ collection_image | image_url: width: 360 }} 360w,{%- endif -%}
+            {%- if collection_image.width >= 535 -%}{{ collection_image | image_url: width: 535 }} 535w,{%- endif -%}
+            {%- if collection_image.width >= 750 -%}{{ collection_image | image_url: width: 750 }} 750w,{%- endif -%}
+            {%- if collection_image.width >= 1070 -%}{{ collection_image | image_url: width: 1800 }} 1800w,{%- endif -%}
+            {%- if collection_image.width >= 1500 -%}{{ collection_image | image_url: width: 1800 }} 1800w,{%- endif -%}
+            {{ collection_image | image_url }} {{ collection_image.width }}w
+          "
+          src="{{ collection_image | image_url: width: 1200 }}"
+          sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 | divided_by: 2 }}px, (min-width: 750px) calc(50vw - 130px), calc(50vw - 55px)"
+          alt="{{ collection_image.alt | escape }}"
+          width="{{ collection_image.width }}"
+          height="{{ collection_image.height }}"
+        >
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.main-collection-banner.name",
+  "class": "section",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:sections.main-collection-banner.settings.paragraph.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_description",
+      "default": true,
+      "label": "t:sections.main-collection-banner.settings.show_collection_description.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_image",
+      "default": false,
+      "label": "t:sections.main-collection-banner.settings.show_collection_image.label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.main-collection-banner.settings.image.label",
+      "info": "t:sections.main-collection-banner.settings.image.info"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "t:sections.main-collection-banner.settings.mobile_image.label",
+      "info": "t:sections.main-collection-banner.settings.mobile_image.info"
+    },
+    {
+      "type": "select",
+      "id": "image_size",
+      "label": "t:sections.main-collection-banner.settings.image_size.label",
+      "options": [
+        {
+          "value": "original_image_ration",
+          "label": "t:sections.main-collection-banner.settings.image_size.options.original.label"
+        },
+        {
+          "value": "x-small",
+          "label": "t:sections.main-collection-banner.settings.image_size.options.x_small.label"
+        },
+        {
+          "value": "small",
+          "label": "t:sections.main-collection-banner.settings.image_size.options.small.label"
+        },
+        {
+          "value": "medium",
+          "label": "t:sections.main-collection-banner.settings.image_size.options.medium.label"
+        },
+        {
+          "value": "large",
+          "label": "t:sections.main-collection-banner.settings.image_size.options.large.label"
+        }
+      ],
+      "default": "small",
+      "info": "t:sections.main-collection-banner.settings.image_size.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "allow_transparent_header",
+      "label": "t:sections.main-collection-banner.settings.transparent_header.label",
+      "default": false,
+      "info": "t:sections.main-collection-banner.settings.transparent_header.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "reveal_image_with_animation",
+      "label": "t:sections.main-collection-banner.settings.reveal_image_with_animation.label",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_parallax_effect",
+      "label": "t:sections.main-collection-banner.settings.enable_parallax_effect.label",
+      "default": false,
+      "info": "t:sections.main-collection-banner.settings.enable_parallax_effect.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_title",
+      "label": "t:sections.main-collection-banner.settings.show_collection_title.label",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumb",
+      "label": "t:sections.main-collection-banner.settings.show_breadcrumb.label",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "content_width",
+      "label": "t:sections.main-collection-banner.settings.content_width.label",
+      "options": [
+        {
+          "value": "original_image_ration",
+          "label": "t:sections.main-collection-banner.settings.content_width.options.original.label"
+        },
+        {
+          "value": "x-small",
+          "label": "t:sections.main-collection-banner.settings.content_width.options.xsmall.label"
+        },
+        {
+          "value": "small",
+          "label": "t:sections.main-collection-banner.settings.content_width.options.small.label"
+        },
+        {
+          "value": "medium",
+          "label": "t:sections.main-collection-banner.settings.content_width.options.medium.label"
+        },
+        {
+          "value": "large",
+          "label": "t:sections.main-collection-banner.settings.content_width.options.large.label"
+        }
+      ],
+      "default": "small",
+      "info": "t:sections.main-collection-banner.settings.content_width.info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.main-collection-banner.settings.color.content"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:sections.main-collection-banner.settings.color.paragraph"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "t:sections.main-collection-banner.settings.color.background.label"
+    },
+    {
+      "type": "color",
+      "id": "text",
+      "label": "t:sections.main-collection-banner.settings.color.text.label"
+    },
+    {
+      "type": "color",
+      "id": "overlay",
+      "label": "t:sections.main-collection-banner.settings.color.overlay.label"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "t:sections.main-collection-banner.settings.color.opacity.label",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 0,
+      "unit": "%"
+    }
+  ]
+}
+{% endschema %}

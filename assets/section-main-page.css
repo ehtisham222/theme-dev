@@ -1,0 +1,57 @@
+.page-title {
+  margin-top: 0;
+}
+
+.main-page-title {
+  margin-bottom: 3rem;
+}
+
+.main--page strong {
+    font-weight: 600;
+    letter-spacing:1px;
+}
+
+/* Policies Pages */
+.main--page h2 {
+    font-size: 28px;
+    letter-spacing: 0.1em;
+}
+.main--page p strong {
+    letter-spacing: 1px;
+}
+.main--page p {
+    line-height: 1.7;
+}
+.main--page a {
+    text-decoration: none;
+}
+.main--page ul li strong {
+    letter-spacing: 1px;
+}
+.main--page ol {
+    padding: 0 !important;
+    margin-left: 2rem;
+    list-style-position: outside !important;
+}
+.page-terms-of-services .page-width.main--page.page-width--narrow {
+    max-width: 680px;
+}
+.main--page ul li p {
+    margin: 0;
+}
+
+@media screen and (min-width: 750px) {
+  .main-page-title {
+    margin-bottom: 4rem;
+  }
+}
+
+.page-placeholder-wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.page-placeholder {
+  width: 52.5rem;
+  height: 52.5rem;
+}

@@ -1,0 +1,11 @@
+{% style %}
+    .announcement-bar__message.h5 {
+        font-size: {{section.settings.annoncement-bar-font}}px;
+        font-weight:{{section.settings.font-weight}};
+    }
+    @media screen and (max-width: 767px) {
+        .announcement-bar__message.h5 {
+            font-size: {{section.settings.mobile-annoncement-bar-font}}px;
+        }
+    }
+{% endstyle %}

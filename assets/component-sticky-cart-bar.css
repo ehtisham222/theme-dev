@@ -1,0 +1,110 @@
+.sticky-cart__bar .bar__image {
+    width: 6rem;
+  display: flex;
+}
+.sticky-cart__bar .bar__image img {
+    width: 100%;
+    height: auto;
+}
+.sticky-cart__bar .bar-product__details {
+    display: flex;
+    gap: 15px;
+}
+.sticky-cart__bar .info__price {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.7;
+      margin-top: 2px;
+}
+.sticky-cart__bar .info__price p {
+    margin: 0;
+}
+.sticky-bar__wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.sticky-cart__bar {
+    background: white;
+    border-bottom: 1px solid rgb(23, 23, 23);
+}
+.sticky-cart__bar{
+    border-bottom: 1px solid rgb(223, 223, 223);
+    position: fixed;
+    top: 0;
+    z-index: 4;
+    width: 100%;
+    min-width: 100%;
+    display: block;
+}
+.sticky-cart__bar.hide {
+    display: none;
+}
+.sticky-bar__wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 0;
+}
+.sticky-bar__wrapper .bar__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    justify-content: center;
+}
+.sticky-bar__wrapper .info__title p{
+    margin: 0;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.6px;
+}
+.sticky-bar__wrapper .product-form__submit ,  .sticky-bar__wrapper .product-form__submit:after {
+    border-radius: 60px;
+}
+.sticky-bar__wrapper .product-form__submit{
+    text-transform: uppercase;
+    letter-spacing: 2px;
+      margin-bottom: 0;
+      padding: 8px 28px;
+}
+.sticky-bar__wrapper .product-form__submit:before, .sticky-bar__wrapper .product-form__submit:after, .sticky-bar__wrapper .product-form__submit:hover:after {
+    box-shadow: none;
+}
+@media screen and (max-width: 768px) {
+    .sticky-cart__bar {
+        /* display: none; */
+    }
+  .sticky-bar__wrapper .product-form__submit{
+    font-size: 12px;
+    min-height: 3.5rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 0 20px;
+  }
+  .sticky-bar__wrapper{
+    padding: 14px 0;
+  }
+  .sticky-cart__bar{
+    box-shadow: rgba(0, 0, 0, 0.2) 0px 2px 10px;
+    top: unset;
+    bottom: 0;
+    padding: 0 1rem;
+  }
+  .sticky-cart__bar .bar__image {
+    width: 5rem;
+  }
+  .sticky-cart__bar .bar-product__details {
+    gap: 10px;
+  }
+}
+@media (min-width: 767px){
+  .sticky-cart__bar .info__price s{
+    color: gray;
+  }
+  .sticky-cart__bar .bar-product__details{
+    gap: 25px;
+  }
+}

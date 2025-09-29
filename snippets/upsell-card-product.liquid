@@ -1,0 +1,261 @@
+{% comment %}
+  Optimized Custom Upsell Product Card for Cart Drawer
+  - Loads all images upfront for faster variant switching
+  - Uses show/hide logic instead of src changes
+  - Includes "card-only" logic from reference implementation
+
+  Accepts:
+  - card_product: {Object} Product Liquid object (required)
+  - section_id: {String} The ID of the section that contains this card
+  - lazy_load: {Boolean} Image should be lazy loaded. Default: true (optional)
+
+  Usage:
+  {% render 'upsell-card-product', card_product: product, section_id: section.id %}
+{% endcomment %}
+
+{%- if card_product and card_product != empty -%}
+  {%- assign product_form_id = 'upsell-form-' | append: card_product.id | append: '-' | append: section_id -%}
+  {% assign custom_styled_products = settings.upsell_products_custom_styled %}
+  {% assign custom_style = false %}
+  {% for c_product in custom_styled_products %}
+    {% if card_product == c_product %}
+      {% assign custom_style = true %}
+    {% endif %}
+  {% endfor %}
+  <div class="upsell-card {% if custom_style %}upsell-card_custom-styled{% endif %}" data-product-id="{{ card_product.id }}" data-upsell-card>
+    <div class="upsell-card__inner">
+
+      {%- comment -%} OPTIMIZED PRODUCT MEDIA - LOAD ALL IMAGES {%- endcomment -%}
+      <div class="upsell-card__media">
+        <div class="upsell-card__image-wrapper">
+          {%- if card_product.media.size > 0 -%}
+            
+            {%- comment -%} PRE-CALCULATE MEDIA FILTERING FOR VARIANTS {%- endcomment -%}
+            {%- assign default_media = card_product.selected_or_first_available_variant.featured_media | default: card_product.featured_media -%}
+            {%- assign filtered_indexes = '' | split: ',' -%}
+            
+            {%- comment -%} BUILD FILTERED INDEXES ARRAY BASED ON VARIANT SELECTION {%- endcomment -%}
+            {%- if card_product.variants.size > 1 -%}
+              {%- for media in card_product.media -%}
+                {%- if media.alt contains '#' and media.alt != card_product.title -%}
+                  {%- assign alt_parts = media.alt | split: '#' -%}
+                  {%- assign media_group_parts = alt_parts.last | split: '_' -%}
+                  {%- assign option = card_product.options_by_name[media_group_parts.first] -%}
+                  {%- if option -%}
+                    {%- assign option_value = option.selected_value | downcase | replace: '*', '' -%}
+                    {%- assign downcase_group_value = media_group_parts.last | strip | downcase -%}
+                    {%- if option_value != downcase_group_value and media != default_media -%}
+                      {%- assign filtered_indexes = filtered_indexes | append: media.position | append: ',' -%}
+                    {%- endif -%}
+                  {%- endif -%}
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endif -%}
+            
+            {%- assign filtered_indexes_array = filtered_indexes | split: ',' -%}
+            
+            {%- comment -%} RENDER ALL MEDIA WITH SHOW/HIDE LOGIC {%- endcomment -%}
+            <div class="upsell-card__media-carousel" data-media-carousel>
+              {%- for media in card_product.media -%}
+                {%- assign media_position_str = media.position | string -%}
+                {%- assign should_hide = false -%}
+                
+                {%- comment -%} CARD-ONLY IMAGE VISIBILITY LOGIC {%- endcomment -%}
+                {%- if media.alt == 'card-only' -%}
+                  {%- assign show_card_only = false -%}
+                  {%- assign selected_variant = card_product.selected_or_first_available_variant -%}
+                  
+                  {%- comment -%} Show if selected variant has no featured media {%- endcomment -%}
+                  {%- unless selected_variant.featured_media -%}
+                    {%- assign show_card_only = true -%}
+                  {%- endunless -%}
+                  
+                  {%- comment -%} Show if selected variant's featured media IS the card-only image {%- endcomment -%}
+                  {%- if selected_variant.featured_media.id == media.id -%}
+                    {%- assign show_card_only = true -%}
+                  {%- endif -%}
+                  
+                  {%- comment -%} Hide card-only if neither condition is met {%- endcomment -%}
+                  {%- unless show_card_only -%}
+                    {%- assign should_hide = true -%}
+                  {%- endunless -%}
+                {%- endif -%}
+                
+                {%- comment -%} Hide filtered variant images {%- endcomment -%}
+                {%- if filtered_indexes_array contains media_position_str -%}
+                  {%- assign should_hide = true -%}
+                {%- endif -%}
+                
+                <img
+                  class="upsell-card__image {% if media == default_media and should_hide == false %}upsell-card__image--active{% endif %}"
+                  data-media-id="{{ media.id }}"
+                  data-media-position="{{ media.position }}"
+                  data-variant-media
+                  data-upsell-image
+                  srcset="
+                    {%- if media.width >= 165 -%}{{ media | image_url: width: 165 }} 165w,{%- endif -%}
+                    {%- if media.width >= 360 -%}{{ media | image_url: width: 360 }} 360w,{%- endif -%}
+                    {{ media | image_url }} {{ media.width }}w
+                  "
+                  src="{{ media | image_url: width: 165 }}"
+                  alt="{{ media.alt | escape }}"
+                  width="165"
+                  height="{{ 165 | divided_by: media.aspect_ratio | round }}"
+                  {% if should_hide %}hidden{% endif %}
+                  {% if media != default_media or should_hide %}style="display: none;"{% endif %}
+                >
+              {%- endfor -%}
+              
+              {%- comment -%} FALLBACK FOR PRODUCTS WITH NO MEDIA {%- endcomment -%}
+              {%- assign visible_media_count = 0 -%}
+              {%- for media in card_product.media -%}
+                {%- assign media_position_str = media.position | string -%}
+                {%- unless filtered_indexes_array contains media_position_str -%}
+                  {%- unless media.alt == 'card-only' -%}
+                    {%- assign visible_media_count = visible_media_count | plus: 1 -%}
+                  {%- endunless -%}
+                {%- endunless -%}
+              {%- endfor -%}
+              
+              {%- if visible_media_count == 0 and card_product.media.size == 0 -%}
+                <div class="upsell-card-placeholder upsell-card__image--active">
+                  {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                </div>
+              {%- endif -%}
+            </div>
+            
+          {%- else -%}
+            {%- comment -%} FALLBACK FOR NO MEDIA {%- endcomment -%}
+            <div class="upsell-card-placeholder">
+              {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- comment -%} PRODUCT DETAILS - RIGHT SIDE {%- endcomment -%}
+      <div class="upsell-card__content">
+
+        {%- comment -%} PRODUCT TITLE {%- endcomment -%}
+        <h3 class="upsell-card__title">
+          
+          {%- comment -%} 13. SIMPLIFIED TITLE LOGIC {%- endcomment -%}
+          {%- case card_product.title -%}
+            {%- when 'Compressible Packing Cubes (6 Pieces)' -%}
+              <a href="{{ card_product.url }}" class="upsell-card__title-link" data-upsell-product-link>
+                Packing Cubes
+              </a>
+            {%- when 'Check-in: All-in-One 28"' -%}
+              <a href="{{ card_product.url }}" class="upsell-card__title-link" data-upsell-product-link>
+                Check-in: All-in-One
+              </a>
+            {%- when 'Check-in: Aluminum 28"' -%}
+              <a href="{{ card_product.url }}" class="upsell-card__title-link" data-upsell-product-link>
+                Check-in: Aluminum
+              </a>
+            {%- when 'Check-in Medium: All-in-One 24"' -%}
+              <a href="{{ card_product.url }}" class="upsell-card__title-link" data-upsell-product-link>
+                Check-in Medium: All-in-One
+              </a>
+            {%- when 'Carry-on: All-in-One Expandable' -%}
+              <a href="{{ card_product.url }}" class="upsell-card__title-link" data-upsell-product-link>
+                Carry-on: Expandable
+              </a>
+            {%- else -%}
+              <a href="{{ card_product.url }}" class="upsell-card__title-link" data-upsell-product-link>
+                {{ card_product.title | escape | truncate: 27, '..' }}
+              </a>
+          {%- endcase -%}
+        </h3>
+
+        {%- comment -%} PRODUCT PRICE {%- endcomment -%}
+        <div class="upsell-card__price">
+          {% render 'price', product: card_product, price_class: 'price--small', show_compare_at_price: true %}
+        </div>
+
+        {%- comment -%} ENHANCED VARIANT PICKER WITH MEDIA SWITCHING {%- endcomment -%}
+        <div class="upsell-card__variants" data-variant-picker-wrapper>
+          {% render 'custom-color-swatch', card_product: card_product, show_secondary_image: false %}
+        </div>
+
+        {%- comment -%} ADD TO CART FORM {%- endcomment -%}
+        <div class="upsell-card__actions">
+          <product-form data-section-id="{{ section.id }}">
+            {%- form 'product',
+              card_product,
+              id: product_form_id,
+              class: 'form',
+              novalidate: 'novalidate',
+              data-type: 'add-to-cart-form'
+            -%}
+              <input
+                type="hidden"
+                name="id"
+                value="{{ card_product.selected_or_first_available_variant.id }}"
+                class="product-variant-id"
+                data-upsell-variant-id
+                {% if card_product.selected_or_first_available_variant.available == false %}disabled{% endif %}
+              >
+
+              <button
+                id="{{ product_form_id }}-submit"
+                type="submit"
+                name="add"
+                class="quick-add__submit button button--full-width button--secondary"
+                aria-labelledby="{{ product_form_id }}-submit"
+                aria-live="polite"
+                data-sold-out-message="true"
+                {% if card_product.selected_or_first_available_variant.available == false %}disabled{% endif %}
+              >
+                <span>
+                  {%- if card_product.selected_or_first_available_variant.available -%}
+                    {{ 'products.product.add_to_cart' | t }}
+                  {%- else -%}
+                    {{ 'products.product.sold_out' | t }}
+                  {%- endif -%}
+                </span>
+                <span class="sold-out-message hidden">
+                  {{ 'products.product.sold_out' | t }}
+                </span>
+                {%- render 'loading-spinner' -%}
+              </button>
+            {%- endform -%}
+          </product-form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} VARIANT TO MEDIA MAPPING FOR JAVASCRIPT {%- endcomment -%}
+  <script type="application/json" data-variant-media-map-{{ card_product.id }}>
+    {
+      {%- for variant in card_product.variants -%}
+        "{{ variant.id }}": {
+          "mediaId": {{ variant.featured_media.id | default: card_product.featured_media.id | default: 'null' }},
+          "available": {{ variant.available | json }}
+        }{%- unless forloop.last -%},{%- endunless -%}
+      {%- endfor -%}
+    }
+  </script>
+
+{%- else -%}
+  {%- comment -%} PLACEHOLDER CARD {%- endcomment -%}
+  <div class="upsell-card">
+    <div class="upsell-card-inner">
+      <div class="upsell-card-media">
+        <div class="upsell-card-placeholder">
+          {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+        </div>
+      </div>
+      <div class="upsell-card-content">
+        <h3 class="upsell-card-title">
+          {{ 'onboarding.product_title' | t }}
+        </h3>
+        <div class="upsell-card-price">
+          {% render 'price', placeholder: true, show_compare_at_price: true %}
+        </div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}

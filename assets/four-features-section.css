@@ -1,0 +1,355 @@
+/* 4 Features Section Styles */
+.four-feature-section {
+  background-color: #ffffff;
+}
+
+.four-feature-container {
+  margin: 0 auto;
+  width: 100%;
+  padding-top: 30px;
+  padding-bottom: 50px;
+}
+
+/* Header Styles */
+.four-feature-main-heading {
+  font-family: Roboto;
+  font-size: 40px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 44px;
+  text-transform: capitalize;
+  letter-spacing: normal;
+  color: black;
+  margin-bottom: 0px;
+}
+
+.four-feature-main-description {
+  font-size: 18.2px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 23.4px;
+  padding-bottom: 30px;
+  color: black;
+}
+
+/* Content Wrapper */
+.four-feature-content-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.main-four-feature-grid {
+  width: 55%;
+  max-width: 100%;
+}
+
+/* Features Grid */
+.four-feature-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* Feature Item */
+.four-feature-item {
+  border-radius: 5.2px;
+  border: 0.91px solid #B9B9B9;
+  background: #FFF;
+  padding: 11px;
+  display: flex;
+  align-items: center;
+}
+
+.four-feature-image {
+  width: 136px;
+}
+
+.four-feature-image img {
+  color: #0000;
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+}
+
+.four-feature-content {
+  flex: 1;
+  min-width: 0;
+  padding-left: 26px;
+}
+
+.four-feature-title {
+  color: #054B48;
+  font-family: Roboto;
+  font-size: 23.4px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 28.6px;
+  display: block;
+  margin-bottom: 0px;
+  margin-top: 0px;
+  letter-spacing: -1px;
+}
+
+.four-feature-description {
+  font-size: 18.2px;
+  font-style: normal;
+  line-height: 28.6px;
+  color: black;
+  margin-bottom: 0px;
+  margin-top: 0px;
+  letter-spacing: -1px;
+}
+
+/* Main Image */
+.four-feature-main-image {
+  margin-bottom: -59px;
+  width: 39%;
+  height: auto;
+}
+
+.four-feature-main-image img {
+  width: 100%;
+}
+
+/* Desktop/Mobile Image Visibility */
+.desktop-only {
+  display: block;
+}
+
+.mobile-only {
+  display: none;
+}
+
+/* Swiper Styles - Hidden on Desktop */
+.mobile-swiper-container {
+  display: none;
+}
+
+/* Navigation Dots - Hidden on Desktop */
+.features-navigation {
+  display: none;
+}
+
+/* Mobile Styles */
+@media (max-width: 1001px) {
+  .four-feature-section {
+    padding: 60px 16px 40px;
+  }
+
+  .four-feature-container {
+    padding-top: 0px;
+    padding-bottom: 0px;
+  }
+
+  /* Header Styles for Mobile */
+  .four-feature-header {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    margin: 0 auto 40px;
+  }
+
+  .four-feature-main-heading {
+    font-size: 24px;
+    margin-top: 0;
+    letter-spacing: 0.3px;
+    line-height: 29px;
+    width: 71%;
+    padding-bottom: 0px !important;
+    margin-bottom: 0px !important;
+  }
+
+  .four-feature-main-description {
+    font-size: 15px;
+    line-height: 16.4px;
+    margin-bottom: 0px;
+    padding-bottom: 0px;
+    width: 76%;
+  }
+
+  /* Update Content Wrapper for Mobile */
+  .four-feature-content-wrapper {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .main-four-feature-grid {
+    width: 100%;
+  }
+
+  /* Hide Desktop Grid on Mobile */
+  .four-feature-grid {
+    display: none;
+  }
+
+  /* Show Mobile Swiper */
+  .mobile-swiper-container {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    margin-bottom: 30px;
+  }
+
+  .mobile-swiper-wrapper {
+    display: flex;
+    transition: transform 0.3s ease-in-out;
+    width: 400%; /* 4 slides = 400% */
+  }
+
+  .mobile-swiper-slide {
+    width: 25%; /* Each slide takes 25% of total width */
+    flex-shrink: 0;
+    padding: 0 10px;
+    box-sizing: border-box;
+  }
+
+  /* Keep the same box styling as desktop */
+  .mobile-feature-item {
+    border-radius: 5.2px;
+    border: 0.91px solid #B9B9B9;
+    background: #FFF;
+    padding: 11px;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .mobile-feature-image {
+    width: 136px;
+    flex-shrink: 0;
+  }
+
+  .mobile-feature-image img {
+    width: 100%;
+    height: auto;
+  }
+
+  .mobile-feature-content {
+    flex: 1;
+    min-width: 0;
+    padding-left: 26px;
+  }
+
+  .mobile-feature-title {
+    color: #054B48;
+    font-family: Roboto;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 20px;
+    display: block;
+    margin-bottom: 0px;
+    margin-top: 0px;
+    letter-spacing: -1px;
+  }
+
+  .mobile-feature-description {
+    font-size: 14px;
+    font-style: normal;
+    line-height: 18px;
+    color: black;
+    margin-bottom: 0px;
+    margin-top: 0px;
+    letter-spacing: -1px;
+  }
+
+  /* Navigation Dots */
+  .features-navigation {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 30px;
+    margin-bottom: 30px;
+  }
+
+  .nav-dot {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Roboto;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid #054B48;
+    background: white;
+    color: #054B48;
+  }
+
+  .nav-dot.active {
+    background: #054B48;
+    color: white;
+  }
+
+  .nav-dot:hover {
+    background: #054B48;
+    color: white;
+  }
+
+  /* Desktop/Mobile Image Visibility for Mobile */
+  .desktop-only {
+    display: none;
+  }
+
+  .mobile-only {
+    display: flex;
+    width: 90%;
+    
+    margin: auto;
+  }
+
+  .mobile-only img {
+    width: 100%;
+    height: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .four-feature-section {
+    padding: 40px 12px;
+    padding-bottom: 0px !important;
+  }
+
+  .four-feature-main-heading {
+    font-size: 24px;
+    margin-top: 0px;
+    width: 62%;
+  }
+
+  .mobile-feature-card {
+    padding: 16px;
+  }
+
+  .mobile-feature-title {
+    font-size: 15px;
+  }
+
+  .mobile-feature-description {
+    font-size: 13px;
+  }
+}
+
+/* Tablet Styles */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .four-feature-content-wrapper {
+    gap: 60px;
+  }
+
+  .four-feature-grid {
+    gap: 30px;
+  }
+
+  .four-feature-main-image {
+    max-width: 350px;
+  }
+}

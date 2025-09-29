@@ -1,0 +1,48 @@
+{{ 'order-by-block.css' | asset_url | stylesheet_tag }}
+
+{% if block.settings.pre_order_days != blank and block.settings.order_by_text_after != blank %}
+    <div class="order-by-block__container">
+        <div class="order-by-block__wrap" style="background-color: {{ block.settings.background_color | default: '#F5F3EB' }};">
+            {% if block.settings.show_pulse_animation %}
+                <div class="order-by-block__ring-container">
+                    <div class="order-by-block__ring" style="border-color: {{ block.settings.pulse_color | default: '#004f4f' }};"></div>
+                    <div class="order-by-block__circle" style="background-color: {{ block.settings.pulse_color | default: '#004f4f' }};"></div>
+                </div>
+            {% endif %}
+            
+            {% assign date_now = 'now' | date: '%s' %}
+            {% assign seconds = block.settings.pre_order_days | times: 24 | times: 60 | times: 60 %}
+            {% assign future_date = date_now | plus: seconds | date: "%B %d" %}
+            
+            <div class="order-by-block__text" 
+                 data-preorder-days="{{ block.settings.pre_order_days }}"
+                 style="color: {{ block.settings.text_color | default: '#353535' }};">
+                {{ block.settings.order_by_text }} 
+                <span class="order-by-block__dynamic-date">{{ future_date }}</span> 
+                {{ block.settings.order_by_text_after }}
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const orderByText = document.querySelector('.order-by-block__text');
+
+        if (orderByText) {
+            const preOrderDays = parseInt(orderByText.dataset.preorderDays) || 0;
+            const dynamicDate = orderByText.querySelector('.order-by-block__dynamic-date');
+
+            if (dynamicDate) {
+                const currentDate = new Date();
+                currentDate.setDate(currentDate.getDate() + preOrderDays);
+
+                // Format date as: April 02, 2025
+                const options = { month: 'long', day: '2-digit' };
+                const formattedDate = currentDate.toLocaleDateString(undefined, options);
+
+                dynamicDate.textContent = formattedDate;
+            }
+        }
+    });
+</script>

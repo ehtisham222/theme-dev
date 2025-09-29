@@ -1,0 +1,48 @@
+{% assign luggagecover_product = all_products[settings.gift_one] %}
+{% assign giftcard_product = all_products[settings.gift_two] %}
+{% assign lifetime_warranty_product = all_products[settings.gift_three] %}
+{% assign dust_cover_product = all_products[settings.gift_four] %}
+{% assign duffel_dust_cover_product = all_products[settings.gift_five] %}
+
+{% comment %} Gift IDs for identification {% endcomment %}
+{% assign luggage_cover_id = luggagecover_product.variants.first.id %}
+{% assign gift_card_id = giftcard_product.variants.first.id %}
+{% assign gift_wrapping_id = lifetime_warranty_product.variants.first.id %}
+{% assign dust_cover_id = dust_cover_product.variants.first.id %}
+{% assign duffel_dust_cover_id = duffel_dust_cover_product.variants.first.id %}
+
+{%- assign total_savings = 0 -%}
+{%- for item in cart.items -%}
+  {%- assign original_price = item.variant.compare_at_price | times: item.quantity -%}
+  {%- assign current_price = item.final_line_price -%}
+  
+  {% comment %} Skip calculation for gift products {% endcomment %}
+  {% unless item.variant_id == luggage_cover_id or item.variant_id == gift_card_id or item.variant_id == gift_wrapping_id or item.variant_id == dust_cover_id or item.variant_id == duffel_dust_cover_id  %}
+    {%- if original_price > current_price -%}
+      {%- assign savings = original_price | minus: current_price -%}
+      {%- assign total_savings = total_savings | plus: savings -%}
+    {%- endif -%}
+  {% endunless %}
+{%- endfor -%}
+
+{% assign total_savings_money = total_savings | money %}
+{% if settings.show_cents %}
+  {%- assign total_savings_cart = total_savings_money -%}
+{% else %}
+  {%- assign total_savings_cart = total_savings_money | replace: '.00' -%}
+{% endif %}
+
+{% assign total_cart_money = cart.total_price | money %}
+{% if settings.show_cents %}
+  {%- assign total_cart = total_cart_money -%}
+{% else %}
+  {%- assign total_cart = total_cart_money | replace: '.00' -%}
+{% endif %}
+
+<!-- Savings display -->
+  <div class="h-stack justify-between cart--drawer_discount">
+    {%- if total_savings > 0 -%}
+      <span class="savings-label text-md" style="font-size:16px;">Discount</span>
+      <span class="savings-value text-md">-{{ total_savings_cart }}</span>
+    {%- endif -%}
+  </div>

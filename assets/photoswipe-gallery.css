@@ -1,0 +1,140 @@
+/* PhotoSwipe Gallery Styles */
+
+/* Hide card-only images */
+.product__media-item:has(img[alt*="card-only"]) {
+  display: none !important;
+}
+
+/* Cursor styles for zoom-enabled images */
+.product__media-item img {
+  cursor: zoom-in;
+}
+
+.pswp__button{
+      -webkit-user-select: none;
+    user-select: none;
+}
+.product__media-item .media img {
+  --cursor-zoom-in-svg-url: url(https://cdn.shopify.com/s/files/1/0742/5576/1630/files/cursor-zoom-in.svg?v=1752768225);
+  cursor: var(--cursor-zoom-in-svg-url) 18 18, zoom-in;
+}
+
+/* Custom PhotoSwipe button styles */
+.pswp .circle-button {
+  background: white;
+  border: none;
+  border-radius: 50%;
+  color: black;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  margin: 0 8px;
+  box-shadow: 0 0.125rem 0.625rem rgb(0, 0, 0, 0.15);
+  width: 45px;
+  height: 45px;
+  transition: all 0.3s ease;
+  opacity: 1;
+  will-change: unset;
+}
+
+.pswp .circle-button:hover {
+  background: white;
+  transform: scale(1.1);
+}
+
+.pswp .circle-button--xl {
+  padding: 16px;
+  width: 60px;
+  height: 60px;
+}
+
+.pswp .circle-button svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+}
+
+/* Hide all default PhotoSwipe UI elements */
+.pswp__preloader,
+.pswp__button--close,
+.pswp__button--zoom,
+.pswp__button--arrow--left,
+.pswp__button--arrow--right,
+.pswp__button--fs,
+.pswp__counter,
+.pswp__caption {
+  display: none !important;
+}
+
+/* Only show our custom buttons */
+.pswp .circle-button {
+  display: flex !important;
+}
+
+/* Ensure the top bar centers our custom buttons properly */
+.pswp__top-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px;
+  bottom: 25px;
+  top: unset !important;
+}
+
+/* Hide default arrow buttons */
+button.pswp__button.pswp__button--arrow--next.pswp__button--arrow, 
+button.pswp__button.pswp__button--arrow--prev.pswp__button--arrow {
+  display: none;
+}
+
+/* Button hover animations */
+@media screen and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .circle-button.hover\:animate-icon-inline:hover svg {
+    animation: 0.35s ease-in-out forwards animateIconInline;
+  }
+
+  .circle-button.hover\:animate-icon-block:hover svg {
+    animation: 0.35s ease-in-out forwards animateIconBlock;
+  }
+}
+
+@keyframes animateIconInline {
+  0% {
+    opacity: 1;
+    transform: translateX(0%);
+  }
+  50% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  51% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0%);
+  }
+}
+
+@keyframes animateIconBlock {
+  0% {
+    opacity: 1;
+    transform: translateY(0%);
+  }
+  50% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  51% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0%);
+  }
+}

@@ -1,0 +1,188 @@
+/* Lifetime Warranty Icon Section Styles */
+.lifetime_warranty_icon_section {
+  position: relative;
+}
+
+.lifetime_warranty_icon_wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.lifetime_warranty_icon_wrapper--left {
+  align-items: flex-start;
+}
+
+.lifetime_warranty_icon_wrapper--center {
+  align-items: center;
+}
+
+.lifetime_warranty_icon_wrapper--right {
+  align-items: flex-end;
+}
+
+.lifetime_warranty_icon_content {
+  width: 100%;
+  max-width: 100%;
+}
+
+.lifetime_warranty_icon_content.left {
+  text-align: left;
+}
+
+.lifetime_warranty_icon_content.center {
+  text-align: center;
+}
+
+.lifetime_warranty_icon_content.right {
+  text-align: right;
+}
+
+/* Icon with Text Item Styles */
+.lifetime_warranty_icon_item {
+  margin-bottom: 0;
+}
+
+.lifetime_warranty_icon_item_wrapper {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.lifetime_warranty_icon_item_wrapper--center {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.lifetime_warranty_icon_item_wrapper--top {
+  align-items: flex-start;
+}
+
+.lifetime_warranty_icon_item_wrapper--left {
+  align-items: flex-start;
+}
+
+/* Icon Styles */
+.lifetime_warranty_icon_icon {
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: rgba(var(--color-foreground), 0.1);
+  color: rgb(var(--color-foreground));
+  overflow: hidden;
+}
+
+.lifetime_warranty_icon_icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.lifetime_warranty_icon_icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Text Content Styles */
+.lifetime_warranty_icon_text_content {
+  flex: 1;
+  min-width: 0;
+}
+
+.lifetime_warranty_icon_heading {
+  margin: 0 0 1rem;
+  font-size: 3.2rem;
+  letter-spacing: 1.2px;
+  line-height: 1.3;
+}
+
+.lifetime_warranty_icon_description {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.6;
+}
+
+.lifetime_warranty_icon_description p {
+  margin: 0 0 1rem 0;
+}
+
+.lifetime_warranty_icon_description p:last-child {
+  margin-bottom: 0;
+}
+
+/* Center alignment adjustments */
+.lifetime_warranty_icon_item_wrapper--center .lifetime_warranty_icon_text_content {
+  text-align: center;
+}
+
+.lifetime_warranty_icon_item_wrapper--center .lifetime_warranty_icon_icon {
+  margin-bottom: 1rem;
+}
+
+.lifetime_warranty_icon_icon.icon-with_image {
+    width: 65px;
+    height: auto;
+    margin-top: 10px;
+    background: transparent;
+    margin-right: 10px;
+}
+@media screen and (min-width:750px){
+  .lifetime_warranty_icon_wrapper{
+    width:80%;
+    margin:auto;
+  }
+}
+
+/* Mobile responsive adjustments */
+@media screen and (max-width: 749px) {
+  .lifetime_warranty_icon_item_wrapper {
+    gap: 3.5rem;
+  }
+  .lifetime_warranty_icon_icon.icon-with_image{
+    margin:unset;
+    width: 104px;
+  }
+  .lifetime_warranty_icon_icon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  
+  .lifetime_warranty_icon_icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  
+  .lifetime_warranty_icon_icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  
+  .lifetime_warranty_icon_heading {
+    font-size: 22px;
+  }
+  
+  .lifetime_warranty_icon_description {
+    font-size: 16px;
+  }
+  .lifetime_warranty_icon_item_wrapper {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .lifetime_warranty_icon_text_content{
+    text-align:center;
+  }
+}
+
+/* Full width styles */
+.lifetime_warranty_icon--full-width {
+  width: 100%;
+  max-width: none;
+}

@@ -1,0 +1,60 @@
+{{ 'promotional-pills.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  
+  if global_enabled
+    assign pills_custom_styled_global = false
+    if settings.enable_pills_custom_style
+      assign pills_custom_styled_global = true
+    endif
+  else
+    assign pills_custom_styled = false
+    if block.settings.enable_pills_custom_style
+      assign pills_custom_styled = true
+    endif
+  endif
+%}
+
+<div class="pills" {{ block.shopify_attributes }}>
+  <span class="pills__text {% if pills_custom_styled or pills_custom_styled_global %}pills_custom-styled{% endif %}" 
+    {% if pills_custom_styled_global %}
+      style="--pill-bg:{{ settings.button_bg }};
+             --pill-text-color:{{ settings.button_text_color }};
+             --pill-border-color:{{ settings.button_border_color }}"
+    {% elsif pills_custom_styled %}
+      style="--pill-bg:{{ block.settings.button_bg }};
+             --pill-text-color:{{ block.settings.button_text_color }};
+             --pill-border-color:{{ block.settings.button_border_color }}"
+    {% endif %}>
+    
+    {%- liquid
+      if global_enabled
+        assign special_markets = settings.special_market_ids | strip | split: ','
+      else
+        assign special_markets = block.settings.special_market_ids | strip | split: ','
+      endif
+      assign current_market = localization.market.handle
+      assign is_special_market = false
+      
+      for market in special_markets
+        assign market_trimmed = market | strip
+        if current_market == market_trimmed
+          assign is_special_market = true
+          break
+        endif
+      endfor
+    -%}
+    {% if global_enabled %}
+      {% if is_special_market %}
+        {{ settings.special_market_text }}
+      {% else %}
+        {{ settings.default_sale_text }}
+      {% endif %}
+    {% else %}
+      {% if is_special_market %}
+        {{ block.settings.special_market_text }}
+      {% else %}
+        {{ block.settings.default_sale_text }}
+      {% endif %}
+    {% endif %}
+  </span>
+</div>

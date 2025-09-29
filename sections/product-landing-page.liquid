@@ -1,0 +1,814 @@
+{{ 'section-product-landing-page.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product-landing-page.js' | asset_url }}" defer></script>
+
+
+{%- if section.settings.product != blank -%}
+  {%- assign product = section.settings.product -%}
+  
+  <div class="product-landing color-{{ section.settings.color_scheme }} gradient">
+    <div class="page-width cst-1500-conatiner">
+      <div class="product-landing__content">
+        
+        {%- comment -%} Product Media Section {%- endcomment -%}
+        <div class="product-landing__media">
+         <div class="product-landing__media-thumbnails">
+  <div class="product-landing__thumbnails-slider" data-thumbnails-slider>
+    <div class="product-landing__thumbnails-container" data-thumbnails-container>
+      {%- for i in (0..9) -%}
+        {%- assign image_setting = 'product_image' | append: i -%}
+        {%- if section.settings[image_setting] != blank -%}
+          <div class="product-landing__thumbnail-item" data-thumbnail="{{ forloop.index0 }}">
+            {{
+              section.settings[image_setting]
+              | image_url: width: 150
+              | image_tag: 
+                alt: product.title,
+                class: 'product-landing__thumbnail-img',
+                loading: 'lazy'
+            }}
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+
+          <div class="product-landing__media-main">
+            <div class="product-landing__main-slider" data-main-slider>
+              {%- for i in (0..9) -%}
+                {%- assign image_setting = 'product_image' | append: i -%}
+                {%- if section.settings[image_setting] != blank -%}
+                  <div class="product-landing__main-item{% if forloop.first %} product-landing__main-item--first{% endif %}">
+                    {%- if section.settings.badge != blank and forloop.first -%}
+                      <div class="product-landing__badge">{{ section.settings.badge }}</div>
+                    {%- endif -%}
+                    {{
+                      section.settings[image_setting]
+                      | image_url: width: 800
+                      | image_tag: 
+                        alt: product.title,
+                        class: 'product-landing__main-img'
+                    }}
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+            
+            <div class="product-landing__navigation">
+              <button type="button" class="product-landing__nav-btn product-landing__nav-btn--prev" data-nav-prev>
+                <span class="visually-hidden">{{ 'general.slider.previous_slide' | t }}</span>
+                {% render 'icon-arrow-left' %}
+              </button>
+              <button type="button" class="product-landing__nav-btn product-landing__nav-btn--next" data-nav-next>
+                <span class="visually-hidden">{{ 'general.slider.next_slide' | t }}</span>
+                {% render 'icon-arrow-right' %}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {%- comment -%} Product Information Section {%- endcomment -%}
+        <div class="product-landing__info">
+          {%- for block in section.blocks -%}
+            <div class="product-landing__block product-landing__block--{{ block.type }}" {{ block.shopify_attributes }}>
+              {%- case block.type -%}
+                
+                {%- when 'title' -%}
+                  
+                  <h1 class="product-landing__title h1">
+                  <span class="landing-page-title"> 
+                    {{ product.title }}
+                    </span>
+                    <span class="product-landing__price">
+                     {%- if product.compare_at_price > product.price -%}
+                      <span class="product-landing__price-current">{{ product.price | money_without_trailing_zeros }}</span>
+                      <span class="product-landing__price-compare">{{ product.compare_at_price | money_without_trailing_zeros}}</span>
+                      <span class="product-landing__price-save save_badge_lp">
+                        SAVE {{ product.compare_at_price | minus: product.price | money_without_trailing_zeros }}
+                      </span>
+                    {%- else -%}
+                      <span class="product-landing__price-current">{{ product.price | money_without_trailing_zeros }}</span>
+                    {%- endif -%}
+                    </span>
+                  </h1>
+
+                {%- when 'reviews' -%}
+                  <div class="product-landing__reviews">
+                    <a href="#reviews" class="product-landing__reviews-link">
+                      {%- if section.settings.rating_image != blank -%}
+                        {{
+                          section.settings.rating_image
+                          | image_url: width: 200
+                          | image_tag: alt: 'Rating', class: 'product-landing__reviews-img'
+                        }}
+                      {%- endif -%}
+                      <span class="product-landing__reviews-text">
+                          4.7 / 5 |
+                          <span class="product-landing__reviews-count">14,972 Reviews</span>
+                        </span>
+
+                    </a>
+                  </div>
+
+                {%- when 'description' -%}
+                  <div class="product-landing__description rte">
+                    <p>{{ product.description | strip_html | truncate: 150 }}</p>
+                  </div>
+
+                {%- when 'features' -%}
+                  <div class="product-landing__features">
+                    <div class="product-landing__features-grid">
+                      {%- for i in (1..4) -%}
+                        {%- assign icon_key = 'icon_' | append: i -%}
+                        {%- assign text_key = 'text_' | append: i -%}
+                        {%- if block.settings[icon_key] != blank or block.settings[text_key] != blank -%}
+                          <div class="product-landing__feature-item">
+                            {%- if block.settings[icon_key] != blank -%}
+                              {{
+                                block.settings[icon_key]
+                                | image_url: width: 50
+                                | image_tag: 
+                                  alt: block.settings[text_key],
+                                  class: 'product-landing__feature-icon'
+                              }}
+                            {%- endif -%}
+                            {%- if block.settings[text_key] != blank -%}
+                              <span class="product-landing__feature-label">{{ block.settings[text_key] }}</span>
+                            {%- endif -%}
+                          </div>
+                        {%- endif -%}
+                      {%- endfor -%}
+                    </div>
+                  </div>
+                    {%- when 'variations' -%}
+                  <div class="product-landing__variations">
+                    <p class="product-landing__variations-label">
+                      CHOOSE YOUR COLOR: 
+                      <strong class="product-landing__selected-color" data-selected-color>
+                        {{ product.selected_or_first_available_variant.option1 | default: 'Black' }}
+                      </strong>
+                    </p>
+                    <div class="product-landing__color-swatches">
+                      {%- for variant in product.variants limit: 10 -%}
+                        {%- assign is_available = variant.available -%}
+                        
+                        {%- comment -%} Main image from metafield for featured image switching {%- endcomment -%}
+                        {%- assign variant_main_image = variant.metafields.custom.variant_image2 | image_url -%}
+                        
+                        {%- comment -%} Swatch background image from variant_image4 metafield {%- endcomment -%}
+                        {%- assign variant_swatch_image = variant.metafields.custom.variant_image4 | img_url : 'master' -%}
+                        
+                        <button 
+                          type="button"
+                          class="product-landing__color-swatch{% unless is_available %} product-landing__color-swatch--sold-out{% endunless %}{% if variant.option1 == product.selected_or_first_available_variant.option1 %} product-landing__color-swatch--active{% endif %}"
+                          data-variant-id="{{ variant.id }}"
+                          data-color-name="{{ variant.option1 }}"
+                          data-variant-image="{{ variant_main_image }}"
+                          {%- if variant_swatch_image != blank -%}
+                            style="background-image: url({{ variant_swatch_image }}); background-size: cover; background-position: center;"
+                          {%- else -%}
+                            style="background-color: {{ variant.option1 | downcase | replace: ' ', '' }};"
+                          {%- endif -%}
+                          {%- unless is_available -%}disabled{%- endunless -%}
+                        >
+                          <span class="visually-hidden">{{ variant.option1 }}</span>
+                        </button>
+                      {%- endfor -%}
+                    </div>
+                  </div>                
+                  {%- when 'in_stock' -%}
+                  <div class="product-landing__stock">
+                    <div class="product-landing__stock-indicator">
+                      <span class="product-landing__stock-text">{{ block.settings.stock }}</span>
+                      <span class="product-landing__delivery-date" data-delivery-date></span>
+                    </div>
+                  </div>
+
+                {%- when 'add_to_cart' -%}
+                  {%- assign product_form_id = 'product-form-' | append: section.id -%}
+                
+                  {%- render 'landing-pg-buy-button',
+                  block: block,
+                  product: product,
+                  product_form_id: product_form_id,
+                  section_id: section.id,
+                  show_pickup_availability: true
+                -%}
+
+
+
+                {%- when 'shipping' -%}
+                  <div class="product-landing__shipping rte">
+                    {{ block.settings.text }}
+                  </div>
+
+                {%- when 'payment_icons' -%}
+                  <div class="product-landing__payment">
+                    {%- if block.settings.icon != blank -%}
+                      {{
+                        block.settings.icon
+                        | image_url: width: 400
+                        | image_tag: alt: 'Payment methods', class: 'product-landing__payment-img'
+                      }}
+                    {%- endif -%}
+                  </div>
+
+    {%- when 'faqs' -%}
+  <div class="product-landing__faq">
+    <details class="product-landing__faq-item">
+      <summary class="product-landing__faq-question">
+        <span class="product-landing__faq-question-text">{{ block.settings.question }}</span>
+        <span class="product-landing__faq-icon">
+          {% render 'icon-plus' %}
+          {% render 'icon-minus' %}
+        </span>
+      </summary>
+      <div class="product-landing__faq-answer rte">
+        {{ block.settings.answer }}
+        {%- if block.settings.icon_1 != blank -%}
+          <div class="product-landing__faq-features">
+            {%- for i in (1..4) -%}
+              {%- assign icon_key = 'icon_' | append: i -%}
+              {%- assign text_key = 'text_' | append: i -%}
+              {%- if block.settings[icon_key] != blank -%}
+                <div class="product-landing__faq-feature">
+                  {{
+                    block.settings[icon_key]
+                    | image_url: width: 50
+                    | image_tag: 
+                      alt: block.settings[text_key],
+                      class: 'product-landing__faq-feature-icon'
+                  }}
+                  {%- if block.settings[text_key] != blank -%}
+                    <span class="product-landing__faq-feature-text">{{ block.settings[text_key] }}</span>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </details>
+  </div>
+
+                {%- when 'icons_with_text' -%}
+                  <div class="product-landing__icons-with-text {{ block.settings.custom_class }}">
+                    <div class="product-landing__icons-flex">
+                      {%- for i in (1..3) -%}
+                        {%- assign svg_key = 'svg' | append: i -%}
+                        {%- assign image_key = 'image' | append: i -%}
+                        {%- assign text_key = 'text' | append: i -%}
+                        {%- if block.settings[svg_key] != blank or block.settings[image_key] != blank or block.settings[text_key] != blank -%}
+                          <div class="product-landing__icon-item">
+                            {%- if block.settings[svg_key] != blank -%}
+                              <div class="product-landing__icon-svg">{{ block.settings[svg_key] }}</div>
+                            {%- endif -%}
+                            {%- if block.settings[image_key] != blank -%}
+<img 
+  src="{{ block.settings[image_key] | img_url: 'master' }}" 
+  alt="{{ block.settings[image_key].alt | escape }}" 
+  class="product-landing__icon-img"
+/>
+
+
+                            {%- endif -%}
+                            {%- if block.settings[text_key] != blank -%}
+                              <div class="product-landing__icon-text">{{ block.settings[text_key] }}</div>
+                            {%- endif -%}
+                          </div>
+                        {%- endif -%}
+                      {%- endfor -%}
+                    </div>
+                  </div>
+
+                {%- when 'icon_with_text' -%}
+                  <div class="product-landing__icon-with-text {{ block.settings.custom_class }}">
+                    <div class="product-landing__single-icon-flex">
+                      <div class="product-landing__single-icon-item">
+                        {%- if block.settings.svg1 != blank -%}
+                          <div class="product-landing__single-icon-svg">{{ block.settings.svg1 }}</div>
+                        {%- endif -%}
+                        {%- if block.settings.image1 != blank -%}
+                          {{
+                            block.settings.image1
+                            | image_url: width: 100
+                            | image_tag: 
+                              alt: block.settings.image1.alt,
+                              class: 'product-landing__single-icon-img',
+                              loading: block.settings.loading,
+                              fetchpriority: block.settings.fetchpriority
+                          }}
+                        {%- endif -%}
+                        {%- if block.settings.text1 != blank -%}
+                          <span class="product-landing__single-icon-text">{{ block.settings.text1 }}</span>
+                        {%- endif -%}
+                      </div>
+                    </div>
+                  </div>
+
+                {%- when 'richtext' -%}
+                  <div class="product-landing__richtext {{ block.settings.custom_class }} rte">
+                    {{ block.settings.text }}
+                  </div>
+
+                {%- when 'html' -%}
+                  <div class="product-landing__html {{ block.settings.custom_class }}">
+                    {{ block.settings.text }}
+                  </div>
+
+              
+                {%- endcase -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>  
+
+<div class="product-landing__sticky-bar" data-sticky-bar>
+  <div class="product-landing__sticky-content page-width">
+    <div class="product-landing__sticky-info">
+      <h3 class="product-landing__sticky-title">{{ product.title }}</h3>
+      <div class="product-landing__sticky-details">
+        <span class="product-landing__sticky-color" data-sticky-color>{{ product.selected_or_first_available_variant.option1 | default: 'Black' }}</span>
+        <span class="product-landing__sticky-price">
+          {%- if product.compare_at_price > product.price -%}
+            <span class="product-landing__sticky-price-current" data-sticky-current-price>{{ product.price | money }}</span>
+            <span class="product-landing__sticky-price-compare" data-sticky-compare-price>{{ product.compare_at_price | money }}</span>
+          {%- else -%}
+            <span class="product-landing__sticky-price-current" data-sticky-current-price>{{ product.price | money }}</span>
+          {%- endif -%}
+        </span>
+      </div>
+    </div>
+    
+    {%- comment -%} Use the same form as main button but styled for sticky bar {%- endcomment -%}
+    <div class="sticky-buy-button-wrapper">
+      <button 
+        type="button"
+        class="sticky-add-to-cart-btn"
+        data-sticky-add-to-cart
+        onclick="document.getElementById('ProductSubmitButton-{{ section.id }}').click()"
+      >
+        <span class="sticky-button-text">{{ 'products.product.add_to_cart' | t }}</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Product Landing Page",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Select Product"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color Scheme",
+      "default": "background-1"
+    },
+    {
+      "type": "header",
+      "content": "Product Images"
+    },
+    {
+      "type": "image_picker",
+      "id": "product_image0",
+      "label": "Product Image 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "product_image1",
+      "label": "Product Image 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "product_image2",
+      "label": "Product Image 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "product_image3",
+      "label": "Product Image 4"
+    },
+    {
+      "type": "image_picker",
+      "id": "product_image4",
+      "label": "Product Image 5"
+    },
+    {
+      "type": "image_picker",
+      "id": "product_image5",
+      "label": "Product Image 6"
+    },
+    {
+      "type": "image_picker",
+      "id": "product_image6",
+      "label": "Product Image 7"
+    },
+    {
+      "type": "image_picker",
+      "id": "product_image7",
+      "label": "Product Image 8"
+    },
+    {
+      "type": "image_picker",
+      "id": "product_image8",
+      "label": "Product Image 9"
+    },
+    {
+      "type": "image_picker",
+      "id": "product_image9",
+      "label": "Product Image 10"
+    },
+    {
+      "type": "header",
+      "content": "Reviews Section"
+    },
+    {
+      "type": "image_picker",
+      "id": "rating_image",
+      "label": "Rating Image"
+    },
+    {
+      "type": "text",
+      "id": "rating_text",
+      "label": "Rating Text",
+      "default": "4.7 / 5 (14,972 Reviews)"
+    },
+    {
+      "type": "richtext",
+      "id": "badge",
+      "label": "Product Badge"
+    },
+    {
+      "type": "header",
+      "content": "Section Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "title",
+      "name": "Product Title",
+      "limit": 1
+    },
+    {
+      "type": "reviews",
+      "name": "Product Reviews",
+      "limit": 1
+    },
+    {
+      "type": "description",
+      "name": "Product Description",
+      "limit": 1
+    },
+    {
+      "type": "features",
+      "name": "Product Features",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon_1",
+          "label": "Feature Icon 1"
+        },
+        {
+          "type": "text",
+          "id": "text_1",
+          "label": "Feature Text 1",
+          "default": "Built for impact"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_2",
+          "label": "Feature Icon 2"
+        },
+        {
+          "type": "text",
+          "id": "text_2",
+          "label": "Feature Text 2",
+          "default": "Triple TSA Lock"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_3",
+          "label": "Feature Icon 3"
+        },
+        {
+          "type": "text",
+          "id": "text_3",
+          "label": "Feature Text 3",
+          "default": "5 Day Capacity"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_4",
+          "label": "Feature Icon 4"
+        },
+        {
+          "type": "text",
+          "id": "text_4",
+          "label": "Feature Text 4",
+          "default": "360° Glide"
+        }
+      ]
+    },
+    {
+      "type": "variations",
+      "name": "Product Variations",
+      "limit": 1
+    },
+    {
+      "type": "in_stock",
+      "name": "Stock Status",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "stock",
+          "label": "Stock Message"
+        }
+      ]
+    },
+    {
+      "type": "add_to_cart",
+      "name": "Add to Cart Button",
+      "limit": 1
+    },
+    {
+      "type": "shipping",
+      "name": "Shipping Information",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Shipping Text"
+        }
+      ]
+    },
+    {
+      "type": "payment_icons",
+      "name": "Payment Icons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Payment Methods Image"
+        }
+      ]
+    },
+    {
+      "type": "faqs",
+      "name": "FAQ Item",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "question",
+          "label": "Question"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_1",
+          "label": "Feature Icon 1"
+        },
+        {
+          "type": "text",
+          "id": "text_1",
+          "label": "Feature Text 1"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_2",
+          "label": "Feature Icon 2"
+        },
+        {
+          "type": "text",
+          "id": "text_2",
+          "label": "Feature Text 2"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_3",
+          "label": "Feature Icon 3"
+        },
+        {
+          "type": "text",
+          "id": "text_3",
+          "label": "Feature Text 3"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_4",
+          "label": "Feature Icon 4"
+        },
+        {
+          "type": "text",
+          "id": "text_4",
+          "label": "Feature Text 4"
+        }
+      ]
+    },
+    {
+      "type": "icons_with_text",
+      "name": "Icons with Text",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "svg1",
+          "label": "SVG Code 1"
+        },
+        {
+          "type": "image_picker",
+          "id": "image1",
+          "label": "Image 1"
+        },
+        {
+          "type": "richtext",
+          "id": "text1",
+          "label": "Text 1"
+        },
+        {
+          "type": "liquid",
+          "id": "svg2",
+          "label": "SVG Code 2"
+        },
+        {
+          "type": "image_picker",
+          "id": "image2",
+          "label": "Image 2"
+        },
+        {
+          "type": "richtext",
+          "id": "text2",
+          "label": "Text 2"
+        },
+        {
+          "type": "liquid",
+          "id": "svg3",
+          "label": "SVG Code 3"
+        },
+        {
+          "type": "image_picker",
+          "id": "image3",
+          "label": "Image 3"
+        },
+        {
+          "type": "richtext",
+          "id": "text3",
+          "label": "Text 3"
+        },
+        {
+          "type": "text",
+          "id": "custom_class",
+          "label": "Custom Class"
+        }
+      ]
+    },
+    {
+      "type": "icon_with_text",
+      "name": "Single Icon with Text",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "svg1",
+          "label": "SVG Code"
+        },
+        {
+          "type": "image_picker",
+          "id": "image1",
+          "label": "Image"
+        },
+        {
+          "type": "richtext",
+          "id": "text1",
+          "label": "Text"
+        },
+        {
+          "type": "select",
+          "id": "loading",
+          "options": [
+            {
+              "value": "lazy",
+              "label": "Lazy Loading"
+            },
+            {
+              "value": "eager",
+              "label": "Eager Loading"
+            }
+          ],
+          "default": "lazy",
+          "label": "Image Loading"
+        },
+        {
+          "type": "select",
+          "id": "fetchpriority",
+          "options": [
+            {
+              "value": "low",
+              "label": "Low Priority"
+            },
+            {
+              "value": "high",
+              "label": "High Priority"
+            }
+          ],
+          "default": "low",
+          "label": "Fetch Priority"
+        },
+        {
+          "type": "text",
+          "id": "custom_class",
+          "label": "Custom Class"
+        }
+      ]
+    },
+    {
+      "type": "richtext",
+      "name": "Rich Text",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "default": "<p>Share information about your product with your customers.</p>",
+          "label": "Text Content"
+        },
+        {
+          "type": "text",
+          "id": "custom_class",
+          "label": "Custom Class"
+        }
+      ]
+    },
+    {
+      "type": "html",
+      "name": "Custom HTML",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "text",
+          "label": "HTML Code"
+        },
+        {
+          "type": "text",
+          "id": "custom_class",
+          "label": "Custom Class"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Landing Page",
+      "blocks": [
+        { "type": "title" },
+        { "type": "reviews" },
+        { "type": "description" },
+        { "type": "features" },
+        { "type": "variations" },
+        { "type": "in_stock" },
+        { "type": "add_to_cart" },
+        { "type": "shipping" },
+        { "type": "payment_icons" },
+        { "type": "faqs" }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,55 @@
+{{ 'component-sticky-cart-bar.css' | asset_url | stylesheet_tag }}
+
+<sticky-cart-bar class="sticky-cart__bar page-width hide" js-sticky-cart-bar style="--color-button: 0, 0, 0;">
+    <div class="sticky-bar__wrapper">
+        <div class="bar-product__details">
+          {% if product.selected_or_first_available_variant.featured_image %}
+            <div class="bar__image">
+                {{ product.selected_or_first_available_variant.featured_image | image_url: width: 500
+                | image_tag:
+                class: image_class,
+                loading: lazy
+                }}
+            </div>
+          {% endif %}
+            <div class="bar__info">
+                <div class="info__title">
+                    <p>
+                        {{ product.title }}
+                    </p>
+                </div>
+                <div class="info__price">
+                    {% if product.selected_or_first_available_variant.compare_at_price > product.selected_or_first_available_variant.price %}
+                        <s>{{ product.selected_or_first_available_variant.compare_at_price | money_without_trailing_zeros }}</s>
+                    {% endif %}
+                    <p>{{ product.selected_or_first_available_variant.price | money_without_trailing_zeros }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="bar-cart__button">
+            {%- render 'buy-buttons',
+            product: product,
+            product_form_id: product_form_id,
+            section_id: section.id,
+            show_pickup_availability: true
+            -%}
+        </div>
+
+    </div>
+</sticky-cart-bar>
+
+<script>
+  // Initialize data only if not already present (prevent conflicts)
+  if (typeof window.product === 'undefined') {
+    window.product = {{ product | json }};
+  }
+  
+  // Initialize theme object safely
+  window.theme = window.theme || {};
+  if (typeof window.theme.moneyFormat === 'undefined') {
+    window.theme.moneyFormat = {{ shop.money_format | json }};
+  }
+</script>
+
+
+<script src="{{ 'sticky-cart-bar.js' | asset_url }}" defer></script>

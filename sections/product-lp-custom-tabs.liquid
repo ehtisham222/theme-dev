@@ -1,0 +1,246 @@
+{% comment %}
+  Custom Tabs Section
+  Class prefix: Nobl-lp-tabs
+{% endcomment %}
+ {{ 'landing-page-custom-tabs.css' | asset_url | stylesheet_tag }}
+
+
+<div class="Nobl-lp-tabs">
+  <div class="cst-1500-conatiner page-width">
+    
+    <!-- Top Row: Heading + Description (Left) | Tabs (Right) -->
+    <div class="Nobl-lp-tabs__top-row">
+      <div class="Nobl-lp-tabs__content-left">
+        <h2 class="Nobl-lp-tabs__heading">{{ section.settings.main_heading }}</h2>
+        <p class="Nobl-lp-tabs__description">{{ section.settings.main_description }}</p>
+      </div>
+      
+      <div class="Nobl-lp-tabs__content-right">
+        <div class="Nobl-lp-tabs__tabs">
+          {% for block in section.blocks %}
+            <button class="Nobl-lp-tabs__tab {% if forloop.first %}active{% endif %}" 
+                    data-tab="{{ forloop.index }}" 
+                    type="button">
+              {{ block.settings.tab_title }}
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Tab Content Text (Left) | Custom HTML (Right) -->
+    <div class="Nobl-lp-tabs__bottom-row">
+      <div class="Nobl-lp-tabs__content-left">
+        {% for block in section.blocks %}
+          <div class="Nobl-lp-tabs__tab-content {% if forloop.first %}active{% endif %}" 
+               data-content="{{ forloop.index }}">
+            <p class="Nobl-lp-tabs__tab-text">{{ block.settings.tab_content }}</p>
+            {% if block.settings.disclaimer %}
+              <p class="Nobl-lp-tabs__disclaimer">{{ block.settings.disclaimer }}</p>
+              
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      
+      <div class="Nobl-lp-tabs__content-right">
+        {% for block in section.blocks %}
+          <div class="Nobl-lp-tabs__tab-content {% if forloop.first %}active{% endif %}" 
+               data-content="{{ forloop.index }}">
+            <div class="Nobl-lp-tabs__html-content">
+              {{ block.settings.custom_html }}
+            </div>
+             {% if block.settings.disclaimer %}
+              <p class="mobile-Nobl-lp-tabs__disclaimer">{{ block.settings.mob-disclaimer }}</p>
+            {% endif %}    
+          </div>
+        {% endfor %}
+      </div>
+ 
+    </div>
+    
+
+  </div>
+  
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const tabs = document.querySelectorAll('.Nobl-lp-tabs__tab');
+  const contents = document.querySelectorAll('.Nobl-lp-tabs__tab-content');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', function() {
+      const targetTab = this.getAttribute('data-tab');
+      
+      // Remove active class from all tabs and contents
+      tabs.forEach(t => t.classList.remove('active'));
+      contents.forEach(c => c.classList.remove('active'));
+      
+      // Add active class to clicked tab
+      this.classList.add('active');
+      
+      // Show corresponding content
+      document.querySelectorAll(`[data-content="${targetTab}"]`).forEach(content => {
+        content.classList.add('active');
+      });
+    });
+  });
+});
+</script>
+
+{% schema %}
+{
+  "name": "Custom Tabs",
+  "class": "Nobl-lp-tabs",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Main Content"
+    },
+    {
+      "type": "text",
+      "id": "main_heading",
+      "label": "Main Heading",
+      "default": "Engineered To Exceed The Standard."
+    },
+    {
+      "type": "textarea",
+      "id": "main_description",
+      "label": "Main Description",
+      "default": "From structural integrity to functional access and lock precision, NOBL is built for travellers who expect more from their gear."
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "disclaimer_color",
+      "label": "Disclaimer Color",
+      "default": "#666666"
+    },
+    {
+      "type": "header",
+      "content": "Tab Styling"
+    },
+    {
+      "type": "color",
+      "id": "tab_active_bg",
+      "label": "Active Tab Background",
+      "default": "#2c5f4f"
+    },
+    {
+      "type": "color",
+      "id": "tab_active_text",
+      "label": "Active Tab Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "tab_inactive_bg",
+      "label": "Inactive Tab Background",
+      "default": "#f8f8f8"
+    },
+    {
+      "type": "color",
+      "id": "tab_inactive_text",
+      "label": "Inactive Tab Text",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "tab_hover_bg",
+      "label": "Tab Hover Background",
+      "default": "#e8e8e8"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "tab_title",
+          "label": "Tab Title",
+          "default": "Security System"
+        },
+        {
+          "type": "textarea",
+          "id": "tab_content",
+          "label": "Tab Content Text",
+          "default": "NOBL uses an aluminum-reinforced frame and impact-resistant polycarbonate shell. No flex. No cracks. Built to handle real pressure."
+        },
+        {
+          "type": "textarea",
+          "id": "disclaimer",
+          "label": "Disclaimer Text (Optional)",
+          "default": "*Based on customer feedback and reviews. Individual results may vary"
+        },
+        {
+          "type": "textarea",
+          "id": "mob-disclaimer",
+          "label": "Disclaimer Text (Optional)",
+          "default": "*Based on customer feedback and reviews. Individual results may vary"
+        },
+        {
+          "type": "html",
+          "id": "custom_html",
+          "label": "Custom HTML Content",
+          "default": "<div style='background: linear-gradient(45deg, #2c5f4f, #1a3d32); border-radius: 8px; padding: 20px; color: white; text-align: center;'><h3>0%</h3><p>Custom HTML Content</p></div>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Tabs",
+      "blocks": [
+        {
+          "type": "tab",
+          "settings": {
+            "tab_title": "Security System",
+            "tab_content": "NOBL uses an aluminum-reinforced frame and impact-resistant polycarbonate shell. No flex. No cracks. Built to handle real pressure.",
+            "disclaimer": "*Based on customer feedback and reviews. Individual results may vary"
+          }
+        },
+        {
+          "type": "tab",
+          "settings": {
+            "tab_title": "Security System",
+            "tab_content": "Dual TSA-approved latch locks eliminate zipper weak points. No snags, no break-ins, no compromises — just hard-shell security that holds.",
+            "disclaimer": "*Based on customer feedback and reviews. Individual results may vary"
+          }
+        },
+        {
+          "type": "tab",
+          "settings": {
+            "tab_title": "Security System",
+            "tab_content": "Designed for frictionless travel. From front laptop access to built-in charging and modular add-ons, every detail is integrated for speed, not show.",
+            "disclaimer": "*Based on customer feedback and reviews. Individual results may vary"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

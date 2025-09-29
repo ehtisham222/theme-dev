@@ -1,0 +1,198 @@
+{% comment %}
+  Renders product variant-picker
+  Accepts:
+  - product: {Object} product object.
+  - block: {Object} passing the block information.
+  - product_form_id: {String} Id of the product form to which the variant picker is associated.
+  Usage:
+  {% render 'product-variant-picker', product: product, block: block, product_form_id: product_form_id %}
+{% endcomment %}
+{%- unless product.has_only_default_variant -%}
+  <variant-selects
+    id="variant-selects-{{ section.id }}"
+    data-section="{{ section.id }}"
+    {{ block.shopify_attributes }}
+  >
+    {%- for option in product.options_with_values -%}
+      {%- liquid
+        assign swatch_count = option.values | map: 'swatch' | compact | size
+        assign picker_type = block.settings.picker_type | default : 'custom_color_swatch'
+        assign is_color_option = false
+        
+        # Check if this is a color option and custom color swatches are enabled
+        if block.settings.enable_custom_color_swatches
+          assign color_option_names = settings.color_option_names | default: 'Color,color,Colour,colour' | split: ','
+          for color_name in color_option_names
+            assign color_name_trimmed = color_name | strip
+            if option.name == color_name_trimmed
+              assign is_color_option = true
+              break
+            endif
+          endfor
+        endif
+        
+        # Determine picker type based on settings
+        if is_color_option
+          assign picker_type = 'custom_color_swatch'
+        elsif swatch_count > 0 and block.settings.swatch_shape != 'none'
+          if block.settings.picker_type == 'dropdown'
+            assign picker_type = 'swatch_dropdown'
+          else
+            assign picker_type = 'swatch'
+          endif
+        endif
+      -%}
+      
+      {%- if picker_type == 'custom_color_swatch' -%}
+        <fieldset class="js product-form__input product-form__input--swatch product-form__input--custom-color-swatch">
+          <legend class="form__label">
+            {{ option.name }}:
+            <span data-selected-value>
+              {{- option.selected_value -}}
+            </span>
+          </legend>
+          <div class="product-form__color-swatch-wrapper">
+            {%- for option_value in option.values -%}
+              {%- liquid
+                assign variant_for_value = null
+                assign background_style = option_value
+                
+                # Find the variant for this option value
+                for variant in product.variants
+                  if variant.options contains option_value
+                    assign variant_for_value = variant
+                    break
+                  endif
+                endfor
+                
+                # Determine background style with priority system
+                if variant_for_value.metafields.image.swatch
+                  assign background_style = "url(" | append: variant_for_value.metafields.image.swatch | append: ")"
+                elsif variant_for_value.metafields.color.value
+                  assign background_style = variant_for_value.metafields.color.value
+                elsif settings.custom_color_mapping != blank
+                  # ENHANCED: Use Prestige theme's gradient parsing logic
+                  assign swatch_config = settings.custom_color_mapping | newline_to_br | split: '<br />'
+                  assign value_clean = option_value | downcase | strip | replace: '*', ''
+                  
+                  for swatch_item in swatch_config
+                    assign swatch_parts = swatch_item | split: ':'
+                    assign swatch_name = swatch_parts.first | downcase | strip
+                    
+                    if value_clean == swatch_name and swatch_parts.size > 1
+                      assign swatch_value = swatch_parts.last | strip
+                      
+                      if swatch_value contains '#'
+                        assign background_style = swatch_value
+                      elsif swatch_value contains 'linear-gradient('
+                        assign background_style = swatch_value
+                      elsif swatch_value contains 'radial-gradient('
+                        assign background_style = swatch_value
+                      elsif swatch_value contains 'conic-gradient('
+                        assign background_style = swatch_value
+                      elsif images[swatch_value] != blank
+                        assign swatch_image = images[swatch_value] | image_url: width: 72
+                        assign background_style = "url(" | append: swatch_image | append: ")"
+                      else
+                        assign background_style = swatch_value
+                      endif
+                      break
+                    endif
+                  endfor
+                else
+                  assign css_colors = 'black,white,red,green,blue,yellow,orange,purple,pink,brown,gray,grey,navy,maroon,olive,lime,aqua,teal,silver,fuchsia' | split: ','
+                  assign color_lower = option_value | downcase
+                  if css_colors contains color_lower
+                    assign background_style = color_lower
+                  endif
+                endif
+              -%}
+              
+              <input
+                type="radio"
+                id="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}"
+                name="{{ option.name }}"
+                value="{{ option_value | escape }}"
+                form="{{ product_form_id }}"
+                class="product-form__color-swatch-input {% if variant_for_value.available == false %}out_of_stock{% endif %}"
+                title="{{ option_value | escape }}"
+                {% if option_value == option.selected_value %}checked{% endif %}
+                
+                data-product-url="{{ option_value.product_url }}"
+                data-option-value-id="{{ option_value.id }}"
+              >
+              <label 
+                for="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}"
+                class="product-form__color-swatch-label"
+                style="background: {{ background_style }}; background-size: cover;"
+                title="{{ option_value | escape }}{% unless variant_for_value.available %} - {{ 'products.product.sold_out' | t }}{% endunless %}"
+              >
+                <span class="visually-hidden">{{ option_value }}</span>
+              </label>
+            {%- endfor -%}
+          </div>
+        </fieldset>
+      {%- elsif picker_type == 'swatch' -%}
+        <fieldset class="js product-form__input product-form__input--swatch">
+          <legend class="form__label">
+            {{ option.name }}:
+            <span data-selected-value>
+              {{- option.selected_value -}}
+            </span>
+          </legend>
+          {% render 'product-variant-options',
+            product: product,
+            option: option,
+            block: block,
+            picker_type: picker_type
+          %}
+        </fieldset>
+      {%- elsif picker_type == 'button' -%}
+        <fieldset class="js product-form__input product-form__input--pill">
+          <legend class="form__label">{{ option.name }}</legend>
+          {% render 'product-variant-options',
+            product: product,
+            option: option,
+            block: block,
+            picker_type: picker_type
+          %}
+        </fieldset>
+      {%- else -%}
+        <div class="product-form__input product-form__input--dropdown">
+          <label class="form__label" for="Option-{{ section.id }}-{{ forloop.index0 }}">
+            {{ option.name }}
+          </label>
+          <div class="select">
+            {%- if picker_type == 'swatch_dropdown' -%}
+              <span
+                data-selected-value
+                class="dropdown-swatch"
+              >
+                {% render 'swatch', swatch: option.selected_value.swatch, shape: block.settings.swatch_shape %}
+              </span>
+            {%- endif -%}
+            <select
+              id="Option-{{ section.id }}-{{ forloop.index0 }}"
+              class="select__select"
+              name="options[{{ option.name | escape }}]"
+              form="{{ product_form_id }}"
+            >
+              {% render 'product-variant-options',
+                product: product,
+                option: option,
+                block: block,
+                picker_type: picker_type
+              %}
+            </select>
+            <span class="svg-wrapper">
+              {{- 'icon-caret.svg' | inline_asset_content -}}
+            </span>
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+    <script type="application/json" data-selected-variant>
+      {{ product.selected_or_first_available_variant | json }}
+    </script>
+  </variant-selects>
+{%- endunless -%}

@@ -1,0 +1,190 @@
+
+/* Price Range Slider Layout with updated styling */
+
+.price-range {
+  --range-color: #000;
+  --range-bg: #fff;
+  --range-track-color: #e5e5e5;
+  --range-thumb-color: #000;
+  width: 100%;
+}
+
+.range-group {
+  position: relative;
+  margin-bottom: 1rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.range-group::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--range-track-color);
+  border-radius: 1px;
+  transform: translateY(-50%);
+  z-index: 1;
+}
+
+.range-group::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: var(--range-min, 0%);
+  right: calc(100% - var(--range-max, 100%));
+  height: 2px;
+  background: var(--range-color);
+  border-radius: 1px;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+
+.range {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  border: none;
+  margin: 0;
+  z-index: 1;
+}
+
+.range::-webkit-slider-track {
+  background: transparent;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  background: var(--range-thumb-color);
+  border: none;
+  cursor: pointer;
+  pointer-events: auto;
+  position: relative;
+  z-index: 3;
+}
+
+.range::-moz-range-track {
+  background: transparent;
+  height: 2px;
+  border-radius: 1px;
+  border: none;
+}
+
+.range::-moz-range-thumb {
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  background: var(--range-thumb-color);
+  cursor: pointer;
+  pointer-events: auto;
+  border: none;
+}
+
+.price-facet__input-group {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: flex-start;
+}
+
+.price-input-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.currency-symbol {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: #666;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.price-input-wrapper .field__input {
+  border: 1px solid #ddd;
+  border-radius: 15px;
+  padding: 0.5rem 0.75rem 0.6rem 3rem; /* Extra left padding for currency symbol */
+  font-size: 14px;
+  width: 100px;
+  text-align: left;
+  background: #fff;
+  text-align: right;
+}
+
+.price-input-wrapper .field__input:focus {
+  outline: none;
+  border-color: #000;
+  box-shadow: 0 0 0 1px #000;
+}
+
+.to-separator {
+  font-size: 14px !important;
+  color: #666;
+  font-weight: 500;
+  margin: 0 0.5rem;
+}
+
+/* Hide Dawn's existing field labels only within price-range component */
+.price-range .field__label {
+  display: none;
+}
+
+/* Reset Dawn's field styling only within price-range */
+.price-range .field {
+  margin-bottom: 0;
+  position: relative;
+}
+
+/* Override Dawn's field input styling only within price-range */
+.price-range .field .field__input {
+  /* Reset any Dawn field styling that might interfere */
+  margin: 0;
+  position: relative;
+  color: #A1A1A1 !important;
+
+}
+
+@media screen and (max-width: 749px) {
+  .price-range .field .field__input{
+  width: 100% !important;
+}
+  .price-facet__input-group {
+    
+    gap: 0.5rem;
+    justify-content: center;
+  }
+  
+  .range-group {
+    margin-bottom: 0.75rem;
+  }
+
+  .price-input-wrapper .field__input {
+    width: 90px;
+  }
+
+  .to-separator {
+    margin: 0 0.25rem;
+  }
+}
+.price-facet__input-group .price-input-wrapper.field::after {
+  display: none !important;
+  content: none !important;
+}

@@ -1,0 +1,111 @@
+/* Product Form Color Swatch Styles - Simple */
+.product-form__input--custom-color-swatch {
+  margin-bottom: 1.5rem;
+}
+
+.product-form__color-swatch-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 0.8rem;
+}
+
+.product-form__color-swatch-input.out_of_stock + label::after {
+    content: '';
+    width: 1px;
+    height: 139%;
+    position: absolute;
+    background: black;
+    transform: rotate(45deg);
+      right: 12px;
+    bottom: -5px;
+}
+.product-form__color-swatch-input.out_of_stock + label {
+    position: relative;
+}
+
+.product-form__color-swatch-input:disabled+.product-form__color-swatch-label{
+  cursor: pointer !important;
+  opacity: unset !important;
+}
+
+.product-form__color-swatch-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+
+.product-form__color-swatch-label {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  outline: 1px solid #00000059;
+  outline-offset: 1px;
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: outline-color 0.2s ease, transform 0.2s ease;
+  /* Fallback pattern for undefined colors */
+  background-image: repeating-linear-gradient(45deg, #000 0, #000 1px, #ebebeb 0, #ebebeb 50%);
+}
+
+.product-form__color-swatch-label:hover {
+  outline-color: #6b7280;
+  /* transform: scale(1.1); */
+}
+
+.product-form__color-swatch-input:checked + .product-form__color-swatch-label {
+  outline-color: #000;
+}
+
+.product-form__color-swatch-input:focus-visible + .product-form__color-swatch-label {
+  outline-color: #2563eb;
+  outline-width: 2px;
+}
+
+.product-form__color-swatch-input:disabled + .product-form__color-swatch-label {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.product-form__color-swatch-input:disabled + .product-form__color-swatch-label:hover {
+  transform: none;
+  outline-color: #00000059;
+}
+
+@media screen and (min-width:1200px){
+  .product-form__color-swatch-wrapper{
+    gap:11px;
+  }
+}
+
+/* Responsive adjustments */
+@media screen and (max-width: 749px) {
+  .product-form__color-swatch-wrapper {
+    gap: 8px;
+  }
+  
+  .product-form__color-swatch-label {
+    width: 22px;
+    height: 22px;
+  }
+
+  .product-form__color-swatch-input.out_of_stock + label::after {
+    right: 10px;
+    bottom: -5px;
+  }
+}
+
+/* Reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .product-form__color-swatch-label {
+    transition: none;
+  }
+}

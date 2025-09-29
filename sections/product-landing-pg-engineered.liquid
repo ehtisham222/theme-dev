@@ -1,0 +1,194 @@
+{{ 'engineered-features.css' | asset_url | stylesheet_tag }}
+
+<div class="cst-1500-conatiner page-width">
+  <div class="Nobl-eng-wrapper" style="background-color: {{ section.settings.background_color }}; padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px 0;">
+    
+    {% if section.settings.main_heading != blank %}
+      <div class="Nobl-eng-header">
+        <h2 class="Nobl-eng-main-heading" style="color: {{ section.settings.heading_color }};">
+          {{ section.settings.main_heading }}
+        </h2>
+        {% if section.settings.main_subheading != blank %}
+          <p class="Nobl-eng-main-subheading" style="color: {{ section.settings.subheading_color }};">
+            {{ section.settings.main_subheading }}
+          </p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="Nobl-eng-features-grid">
+      {% for block in section.blocks %}
+        <div class="Nobl-eng-feature-item" {{ block.shopify_attributes }}>
+          {% if block.settings.icon %}
+            <div class="Nobl-eng-icon">
+              <img src="{{ block.settings.icon | img_url: '80x80' }}" 
+                   alt="{{ block.settings.icon.alt | default: block.settings.heading }}"
+                   loading="lazy">
+            </div>
+          {% endif %}
+          
+          {% if block.settings.heading != blank %}
+            <h3 class="Nobl-eng-feature-heading" style="color: {{ section.settings.feature_heading_color }};">
+              {{ block.settings.heading }}
+            </h3>
+          {% endif %}
+          
+          {% if block.settings.description != blank %}
+            <p class="Nobl-eng-feature-description" style="color: {{ section.settings.feature_text_color }};">
+              {{ block.settings.description }}
+            </p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+
+
+{% schema %}
+{
+  "name": "Engineered Features",
+  "tag": "section",
+  "class": "Nobl-eng-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Header"
+    },
+    {
+      "type": "text",
+      "id": "main_heading",
+      "label": "Main Heading",
+      "default": "Everything's Engineered In."
+    },
+    {
+      "type": "textarea",
+      "id": "main_subheading",
+      "label": "Main Subheading",
+      "default": "From the shell to the ports, every element exists for performance—not aesthetics."
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Main Heading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Main Subheading Color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "feature_heading_color",
+      "label": "Feature Heading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "feature_text_color",
+      "label": "Feature Text Color",
+      "default": "#666666"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "label": "Top Padding (px)",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "label": "Bottom Padding (px)",
+      "default": 80
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Icon/Image"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Feature Heading",
+          "default": "Feature Title"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Feature Description",
+          "default": "Feature description goes here."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Engineered Features",
+      "settings": {
+        "main_heading": "Everything's Engineered In.",
+        "main_subheading": "From the shell to the ports, every element exists for performance—not aesthetics."
+      },
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "heading": "Reinforced Shell Composition",
+            "description": "Absorbs impact to protect what's inside."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "heading": "USB + USB-C Passthrough",
+            "description": "Plug in your power bank and charge on the move"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "heading": "Zipperless Laptop Access",
+            "description": "Fits up to 16\". Opens fast. Stays secure."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "heading": "Built-In Add-Ons",
+            "description": "Magnetic phone mount + cup holder — integrated, not clipped on."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

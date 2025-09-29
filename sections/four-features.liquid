@@ -1,0 +1,239 @@
+{{ 'four-features-section.css' | asset_url | stylesheet_tag }}
+
+<section class="four-feature-section cst-1500-conatiner page-width">
+  <div class="four-feature-container">
+    <!-- Header Content -->
+    <div class="four-feature-header">
+      <h2 class="four-feature-main-heading">{{ section.settings.main_heading }}</h2>
+      <p class="four-feature-main-description">{{ section.settings.main_description }}</p>
+    </div>
+
+    <!-- Desktop Content Wrapper -->
+    <div class="four-feature-content-wrapper">
+      <!-- Features Grid -->
+      <div class="main-four-feature-grid"> 
+        <div class="four-feature-grid">
+          {% for block in section.blocks %}
+            {% if block.type == 'feature' %}
+              <div class="four-feature-item" {{ block.shopify_attributes }}>
+                {% if block.settings.feature_image != blank %}
+                  <div class="four-feature-image">
+                    <img src="{{ block.settings.feature_image |  img_url: 'master' }}" 
+                         alt="{{ block.settings.feature_title }}" 
+                         loading="lazy">
+                  </div>
+                {% endif %}
+                
+                <div class="four-feature-content">
+                  <h3 class="four-feature-title">{{ block.settings.feature_title }}</h3>
+                  <p class="four-feature-description">{{ block.settings.feature_description }}</p>
+                </div>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Main Image - Only for Desktop -->
+      {% if section.settings.main_image != blank %}
+        <div class="four-feature-main-image desktop-only">
+          <img src="{{ section.settings.main_image | img_url: 'master' }}" 
+               alt="{{ section.settings.main_heading }}" 
+               loading="lazy">
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Mobile Swiper Container -->
+    <div class="mobile-swiper-container">
+      <div class="mobile-swiper-wrapper" id="mobileSwiper">
+        {% for block in section.blocks %}
+          {% if block.type == 'feature' %}
+            <div class="mobile-swiper-slide">
+              <div class="mobile-feature-item" {{ block.shopify_attributes }}>
+                {% if block.settings.feature_image != blank %}
+                  <div class="mobile-feature-image">
+                    <img src="{{ block.settings.feature_image | img_url: 'master' }}" 
+                         alt="{{ block.settings.feature_title }}" 
+                         loading="lazy">
+                  </div>
+                {% endif %}
+                
+                <div class="mobile-feature-content">
+                  <h3 class="mobile-feature-title">{{ block.settings.feature_title }}</h3>
+                  <p class="mobile-feature-description">{{ block.settings.feature_description }}</p>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Navigation Dots -->
+    <div class="features-navigation">
+      {% for block in section.blocks limit: 4 %}
+        {% if block.type == 'feature' %}
+          <div class="nav-dot {% if forloop.first %}active{% endif %}" data-slide="{{ forloop.index0 }}">
+            {{ forloop.index }}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- Main Image - Only for Mobile (appears after navigation) -->
+    {% if section.settings.main_image != blank %}
+      <div class="four-feature-main-image mobile-only">
+        <img src="{{ section.settings.main_image | img_url: 'master' }}" 
+             alt="{{ section.settings.main_heading }}" 
+             loading="lazy">
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const swiperWrapper = document.getElementById('mobileSwiper');
+  const navDots = document.querySelectorAll('.nav-dot');
+  let currentSlide = 0;
+  const totalSlides = navDots.length;
+
+  function goToSlide(slideIndex) {
+    const translateX = -(slideIndex * 25); // Each slide is 25% width
+    swiperWrapper.style.transform = `translateX(${translateX}%)`;
+    
+    // Update active dot
+    navDots.forEach(dot => dot.classList.remove('active'));
+    navDots[slideIndex].classList.add('active');
+    
+    currentSlide = slideIndex;
+  }
+
+  // Add click event to navigation dots
+  navDots.forEach((dot, index) => {
+    dot.addEventListener('click', () => {
+      goToSlide(index);
+    });
+  });
+
+  // Touch/swipe functionality
+  let touchStartX = 0;
+  let touchEndX = 0;
+  
+  const swiperContainer = document.querySelector('.mobile-swiper-container');
+  
+  swiperContainer.addEventListener('touchstart', function(e) {
+    touchStartX = e.changedTouches[0].screenX;
+  });
+  
+  swiperContainer.addEventListener('touchend', function(e) {
+    touchEndX = e.changedTouches[0].screenX;
+    handleSwipe();
+  });
+  
+  function handleSwipe() {
+    const swipeThreshold = 50;
+    const diff = touchStartX - touchEndX;
+    
+    if (Math.abs(diff) > swipeThreshold) {
+      if (diff > 0) {
+        // Swipe left - go to next slide
+        const nextSlide = currentSlide < totalSlides - 1 ? currentSlide + 1 : 0;
+        goToSlide(nextSlide);
+      } else {
+        // Swipe right - go to previous slide
+        const prevSlide = currentSlide > 0 ? currentSlide - 1 : totalSlides - 1;
+        goToSlide(prevSlide);
+      }
+    }
+  }
+});
+</script>
+
+{% schema %}
+{
+  "name": "4 Features Section",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "main_heading",
+      "label": "Main Heading",
+      "default": "4 Features Built For Real-World Travel"
+    },
+    {
+      "type": "textarea",
+      "id": "main_description",
+      "label": "Main Description",
+      "default": "Every add-on is functional—from USB-C ports to load-tested hooks, all built for convenience."
+    },
+    {
+      "type": "image_picker",
+      "id": "main_image",
+      "label": "Main Product Image"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature Item",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "feature_image",
+          "label": "Feature Image"
+        },
+        {
+          "type": "text",
+          "id": "feature_title",
+          "label": "Feature Title",
+          "default": "Feature Title"
+        },
+        {
+          "type": "textarea",
+          "id": "feature_description",
+          "label": "Feature Description",
+          "default": "Feature description goes here."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "4 Features Section",
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "feature_title": "Magnetic Phone Mount",
+            "feature_description": "Snaps your phone in place for hands-free use."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "feature_title": "INTEGRATED CUP HOLDER",
+            "feature_description": "Keeps drinks upright while rolling—fits bottles, folds flat when not in use."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "feature_title": "USB & USB-C CHARGING PORTS",
+            "feature_description": "Passthrough ports let you charge on the go using your power bank."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "feature_title": "Laptop Pocket",
+            "feature_description": "Zipperless, hard shell slot fits up to 16\"—quick to grab, safe when closed."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,186 @@
+{{ 'component-product-landing-pg-test.css' | asset_url | stylesheet_tag }}
+       <!-- Reviews -->
+        <div class="Nobl-test-reviews">
+          <div class="Nobl-test-stars">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" width="99" height="18" viewBox="0 0 99 18" fill="none">
+                <path d="M8.45 0.649414L10.3471 6.48822H16.4864L11.5196 10.0968L13.4168 15.9356L8.45 12.327L3.48321 15.9356L5.38036 10.0968L0.413572 6.48822H6.55286L8.45 0.649414Z" fill="white"></path>
+                <path d="M29.2498 0.649414L31.1469 6.48822H37.2862L32.3194 10.0968L34.2166 15.9356L29.2498 12.327L24.283 15.9356L26.1802 10.0968L21.2134 6.48822H27.3527L29.2498 0.649414Z" fill="white"></path>
+                <path d="M49.3996 1.2998L51.1508 6.68947H56.8179L52.2331 10.0205L53.9843 15.4101L49.3996 12.0791L44.8149 15.4101L46.5661 10.0205L41.9814 6.68947H47.6484L49.3996 1.2998Z" fill="white"></path>
+                <path d="M69.5496 0.649414L71.4468 6.48822H77.586L72.6193 10.0968L74.5164 15.9356L69.5496 12.327L64.5828 15.9356L66.48 10.0968L61.5132 6.48822H67.6525L69.5496 0.649414Z" fill="white"></path>
+                <path d="M90.3504 0.649414L92.2475 6.48822H98.3868L93.42 10.0968L95.3172 15.9356L90.3504 12.327L85.3836 15.9356L87.2807 10.0968L82.314 6.48822H88.4532L90.3504 0.649414Z" fill="white"></path>
+            </svg>
+            
+          </div>
+          <span class="Nobl-test-review-text">
+            <span class="Nobl-test-review-text-2">
+              16,300+ 
+            </span>
+            {{ section.settings.review_text }}</span>
+        </div>
+<section class=cst-1500-conatiner" style="background-color: {{ section.settings.background_color }};">
+
+  <div class="cst-1500-conatiner">
+
+
+  <div class= mobile-specific>
+         <h1 class="Nobl-test-main-heading">{{ section.settings.mob_main_heading }}</h1>
+        
+        <!-- Description -->
+        <p class="Nobl-test-description">{{ section.settings.description }}</p>
+</div>
+
+
+    <div class="Nobl-test-content-wrapper">
+      <!-- Left Content -->
+      <div class="Nobl-test-left-content">
+
+        <!-- Main Heading -->
+        <h1 class="Nobl-test-main-heading desk">{{ section.settings.mob_main_heading }}</h1>
+        
+        <!-- Description -->
+        <p class="Nobl-test-description desk">{{ section.settings.description }}</p>
+
+        <!-- Features -->
+        <div class="Nobl-test-features">
+          {% for block in section.blocks %}
+            {% if block.type == 'feature' %}
+              <div class="Nobl-test-feature-item" {{ block.shopify_attributes }}>
+                {% if block.settings.icon_svg != blank %}
+                  <div class="Nobl-test-feature-icon">
+                    {{ block.settings.icon_svg }}
+                  </div>
+                {% elsif block.settings.icon_image != blank %}
+                  <div class="Nobl-test-feature-icon">
+                    <img src="{{ block.settings.icon_image | image_url: width: 60 }}" alt="{{ block.settings.feature_title }}" loading="lazy">
+                  </div>
+                {% endif %}
+                
+                <div class="Nobl-test-feature-content">
+                  <h3 class="Nobl-test-feature-title">{{ block.settings.feature_title }}</h3>
+                  <p class="Nobl-test-feature-description">{{ block.settings.feature_description }}</p>
+                </div>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Right Content -->
+      <div class="Nobl-test-right-content">
+        {% if section.settings.hero_image != blank %}
+          <div class="Nobl-test-image-wrapper">
+            <img src="{{ section.settings.hero_image | image_url: width: 600 }}" 
+                 alt="{{ section.settings.main_heading }}" 
+                 class="Nobl-test-hero-image"
+                 loading="lazy">
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Tested Edge Section",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#1a5f5f"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Hero Image"
+    },
+    {
+      "type": "text",
+      "id": "review_text",
+      "label": "Review Text",
+      "default": "16,300+ Verified Reviews"
+    },
+    {
+      "type": "text",
+      "id": "main_heading",
+      "label": "Main Heading",
+      "default": "Tested To The Edge. Built To Outlast."
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Drop shocks. Zipper tugs. Repeated handle slams. Every bag goes through brutal real-world testing—so yours never quits when it matters."
+    },{
+      "type": "text",
+      "id": "mob_main_heading",
+      "label": "Main Heading",
+      "default": "Tested To The Edge. Built To Outlast."
+    },
+    {
+      "type": "textarea",
+      "id": "mob_description",
+      "label": "Description",
+      "default": "Drop shocks. Zipper tugs. Repeated handle slams. Every bag goes through brutal real-world testing—so yours never quits when it matters."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        {
+          "type": "html",
+          "id": "icon_svg",
+          "label": "Icon SVG Code",
+          "info": "Paste SVG code here"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Icon Image (Alternative to SVG)"
+        },
+        {
+          "type": "text",
+          "id": "feature_title",
+          "label": "Feature Title",
+          "default": "Feature Title"
+        },
+        {
+          "type": "textarea",
+          "id": "feature_description",
+          "label": "Feature Description",
+          "default": "Feature description text goes here."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Tested Edge Section",
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "icon_svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12h18m-9-9v18\"/></svg>",
+            "feature_title": "Drop-Tested For Real Impacts",
+            "feature_description": "Smashed on corners, wheels, and edges. Zero cracks. Zero dents. Just rugged resilience."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon_svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"11\" width=\"18\" height=\"10\" rx=\"2\" ry=\"2\"/><circle cx=\"12\" cy=\"16\" r=\"1\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg>",
+            "feature_title": "Handle Yank-Tested (Again And Again)",
+            "feature_description": "We pull hard—hundreds of times. No give. No wobble. No fail."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

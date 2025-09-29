@@ -1,0 +1,702 @@
+{% comment %}
+  Renders facets (filtering and sorting)
+
+  Accepts:
+  - results: {Object} Collection or Search object
+  - enable_filtering: {Boolean} Show filtering when true
+  - enable_sorting: {Boolean} Show sorting when true
+  - filter_type: {String} Type of filter
+  - paginate: {Object}
+
+  Usage:
+  {% render 'facets', results: collection, enable_filtering: true, enable_sorting: true, filter_type: 'vertical', paginate: paginate %}
+{% endcomment %}
+
+{{ 'component-show-more.css' | asset_url | stylesheet_tag }}
+{{ 'component-swatch-input.css' | asset_url | stylesheet_tag }}
+{{ 'component-swatch.css' | asset_url | stylesheet_tag }}
+{{ 'component-facet.css' | asset_url | stylesheet_tag }}
+{{ 'custom-facet.js' | asset_url | script_tag }}
+
+{%- liquid
+  assign sort_by = results.sort_by | default: results.default_sort_by
+  assign total_active_values = 0
+  assign default_presentation = 'text'
+  if results.url
+    assign results_url = results.url
+  else
+    assign terms = results.terms | escape
+    assign results_url = '?q=' | append: terms | append: '&options%5Bprefix%5D=last&sort_by=' | append: sort_by
+  endif
+-%}
+
+<div class="facets-container{% if filter_type == 'drawer' %} facets-container-drawer{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
+  {%- if filter_type == 'vertical' or filter_type == 'horizontal' -%}
+    <facet-filters-form class="facets small-hide">
+      <form
+        id="FacetFiltersForm"
+        class="{% if filter_type == 'horizontal' %}facets__form{% else %}facets__form-vertical{% endif %}"
+      >
+        {%- if results.terms -%}
+          <input type="hidden" name="q" value="{{ results.terms | escape }}">
+          <input name="options[prefix]" type="hidden" value="last">
+        {%- endif -%}
+
+        {% if enable_filtering %}
+          {% comment %} Heading is the first tabbable element on filter type horizontal {% endcomment %}
+          <div
+            id="FacetsWrapperDesktop"
+            {% if filter_type == 'horizontal' %}
+              class="facets__wrapper"
+            {% endif %}
+          >
+            {%- if filter_type == 'horizontal' and results.filters != empty -%}
+              <h2 class="facets__heading caption-large text-body" id="verticalTitle" tabindex="-1">
+                {{ 'products.facets.filter_by_label' | t }}
+              </h2>
+            {%- endif -%}
+            <script src="{{ 'show-more.js' | asset_url }}" defer="defer"></script>
+            {% comment %} Filters for both horizontal and vertical filter {% endcomment %}
+            {%- for filter in results.filters -%}
+              {% liquid
+                assign total_active_values = total_active_values | plus: filter.active_values.size
+                assign presentation = filter.presentation | default: default_presentation
+
+                if presentation == 'image'
+                  assign show_more_number = 12
+                  assign visual_layout_class = 'facets-layout facets-layout-grid facets-layout-grid--' | append: presentation
+                else
+                  assign show_more_number = 10
+                  assign visual_layout_class = 'facets-layout facets-layout-list facets-layout-list--' | append: presentation
+                endif
+              %}
+
+              {% case filter.type %}
+                {% when 'boolean', 'list' %}
+                  <details
+                    id="Details-{{ filter.param_name | escape }}-{{ section.id }}"
+                    class="{% if filter_type == 'horizontal' %}disclosure-has-popup facets__disclosure{% else %} facets__disclosure-vertical{% endif %} js-filter"
+                    data-index="{{ forloop.index }}"
+                    {% if filter_type == 'vertical' and forloop.index == 1 %}
+                      open
+                    {% endif %}
+                  >
+                    <summary
+                      class="facets__summary caption-large focus-offset"
+                      aria-label="{{ filter.label | escape }} ({{ 'products.facets.filters_selected.one' | t: count: filter.active_values.size }})"
+                    >
+                      <div class="nobl-1">
+                        <span class="facets__summary-label">
+                          {{- filter.label | escape }}
+                          {%- if filter_type == 'vertical' -%}
+                            <span class="facets__selected{% if filter.active_values.size == 0 %} hidden{% endif %}">
+                              </span
+                            >
+                          {%- endif -%}
+                        </span>
+                        {%- if filter_type == 'vertical' and filter.operator == 'AND' -%}
+                          <span class="facets__and-helptext">
+                            {{ 'products.facets.filter_and_operator_subtitle' | t }}
+                          </span>
+                        {%- endif -%}
+                        {{- 'icon-caret.svg' | inline_asset_content -}}
+                      </div>
+                    </summary>
+                    <div
+                      id="Facet-{{ forloop.index }}-{{ section.id }}"
+                      class="parent-display {% if filter_type == 'horizontal' %}facets__display{% else %}facets__display-vertical{% endif %}"
+                    >
+                      {%- if filter_type != 'vertical' -%}
+                        <div class="facets__header">
+                          <div>
+                            <span class="facets__selected">
+                              {{- 'products.facets.filters_selected' | t: count: filter.active_values.size -}}
+                            </span>
+                            {%- if filter.operator == 'AND' -%}
+                              <span class="facets__and-helptext">
+                                {{ 'products.facets.filter_and_operator_subtitle' | t }}
+                              </span>
+                            {%- endif -%}
+                          </div>
+                          <facet-remove>
+                            <a href="{{ filter.url_to_remove }}" class="facets__reset link underlined-link">
+                              {{ 'products.facets.reset' | t }}
+                            </a>
+                          </facet-remove>
+                        </div>
+                      {%- endif -%}
+
+                   <fieldset class="facets-wrap parent-wrap {% if filter_type == 'vertical' %} facets-wrap-vertical{% endif %}">
+                        <legend class="visually-hidden">{{ filter.label | escape }}</legend>
+                          {%- liquid
+                                assign sorted_values = filter.values
+                              if filter.operator == 'AND'
+                                assign active_filter_values = filter.values | where: 'active', true
+                                assign inactive_filter_values = filter.values | where: 'active', false
+                                assign sorted_values = active_filter_values | concat: inactive_filter_values
+                              endif
+                            -%}
+                            
+          <ul class="{{ visual_layout_class }}{% if filter_type == 'vertical' %} facets__list--vertical{% else %} facets__list{% endif %} list-unstyled" role="list">
+            {%- for value in sorted_values -%}
+                {% unless value.label == 'Out of stock' or value.value == 'out_of_stock' %}
+                    {% liquid
+                      assign input_id = 'Filter-' | append: filter.param_name | escape | append: '-' | append: forloop.index
+                      assign is_disabled = false
+                      if value.count == 0 and value.active == false
+                        assign is_disabled = true
+                      endif
+                    %}
+
+                    <li class="list-menu__item facets__item{% if forloop.index > show_more_number and filter_type == 'vertical' %} show-more-item hidden{% endif %}">
+
+                      {%- if value.label == 'In stock' -%}
+                        <!-- Toggle Switch for In Stock -->
+                        <label class="switch">
+                          <input
+                            type="checkbox"
+                            name="{{ value.param_name }}"
+                            value="{{ value.value }}"
+                            id="{{ input_id }}"
+                            {% if value.active %}checked{% endif %}
+                            {% if is_disabled %}disabled{% endif %}
+                          >
+              <span class="slider round"></span>
+            </label>
+            <span class="facet-checkbox__text-label">In Stock Only</span>
+
+          {%- elsif presentation == 'swatch' -%}
+            <div class="facets__label facet-checkbox{% if is_disabled %} disabled{% endif %}{% if value.active %} active{% endif %}">
+              <div class="swatch-input-wrapper">
+                {% render 'swatch-input',
+                  id: input_id,
+                  type: 'checkbox',
+                  name: value.param_name,
+                  value: value.value,
+                  product_form_id: 'FacetFiltersForm',
+                  swatch: value.swatch,
+                  checked: value.active,
+                  disabled: is_disabled
+                %}
+              </div>
+              <span class="facet-checkbox__text" aria-hidden="true">
+                <span class="facet-checkbox__text-label">{{- value.label | escape }}</span> ({{- value.count -}})
+              </span>
+            </div>
+
+          {%- else -%}
+            <label for="{{ input_id }}" class="facets__label facet-checkbox{% if is_disabled %} disabled{% endif %}{% if value.active %} active{% endif %}">
+              <input
+                type="checkbox"
+                name="{{ value.param_name }}"
+                value="{{ value.value }}"
+                id="{{ input_id }}"
+                {% if value.active %}checked{% endif %}
+                {% if is_disabled %}disabled{% endif %}
+              >
+
+              {%- if presentation == 'image' -%}
+                <div class="facets__image-wrapper">
+                  {%- if value.image -%}
+                    {{
+                      value.image
+                      | image_url: width: 300
+                      | image_tag: class: 'facets__image', alt: value.alt
+                    }}
+                  {%- endif -%}
+                </div>
+              {%- else -%}
+                {{- 'square.svg' | inline_asset_content -}}
+                <div class="svg-wrapper">
+                  {{- 'icon-checkmark.svg' | inline_asset_content -}}
+                </div>
+              {%- endif -%}
+
+              <span class="facet-checkbox__text" aria-hidden="true">
+                <span class="facet-checkbox__text-label">{{- value.label | escape }}</span> ({{- value.count -}})
+              </span>
+            </label>
+          {%- endif -%}
+
+        </li>
+      {% endunless %}
+    {%- endfor -%}
+  </ul>
+</fieldset>
+                      
+                      {%- if filter.values.size > show_more_number and filter_type == 'vertical' -%}
+                        <show-more-button>
+                          <button
+                            class="button-show-more link underlined-link"
+                            id="Show-More-{{ forloop.index }}-{{ section.id }}"
+                            type="button"
+                          >
+                            <span class="label-show-more label-text"
+                              ><span aria-hidden="true">+ </span>{{ 'products.facets.show_more' | t -}}
+                            </span>
+                            <span class="label-show-less label-text hidden"
+                              ><span aria-hidden="true">- </span>{{ 'products.facets.show_less' | t -}}
+                            </span>
+                          </button>
+                        </show-more-button>
+                      {%- endif %}
+                    </div>
+                  </details>
+                  <hr style="margin-top: 8px; margin-bottom: 8px;">
+                {% when 'price_range' %}
+                  <details
+                    id="Details-{{ filter.param_name | escape }}-{{ section.id }}"
+                    class="{% if filter_type == 'horizontal' %}disclosure-has-popup facets__disclosure{% else %} facets__disclosure-vertical{% endif %} js-filter"
+                    data-index="{{ forloop.index }}"
+                    {% if filter_type == 'vertical' and forloop.index == 1 %}
+                      open
+                    {% endif %}
+                  >
+                    <summary class="facets__summary caption-large focus-offset">
+                      <div class="nobl-2">
+                        <span>{{ filter.label | escape }}</span>
+                        {{- 'icon-caret.svg' | inline_asset_content -}}
+                      </div>
+                    </summary>
+                    <div
+                      id="Facet-{{ forloop.index }}-{{ section.id }}"
+                      class="{% if filter_type == 'horizontal' %}facets__display{% else %}facets__display-vertical{% endif %}"
+                    >
+                      <price-range class="facets__price">
+                        {% render 'price-facet', filter: filter, id_prefix: 'Filter-', filter_type: filter_type %}
+                      </price-range>
+                    </div>
+                  </details>
+              {% endcase %}
+            {%- endfor -%}
+          </div>
+          {% comment %} Pills after filtes on filter type horizontal {% endcomment %}
+          {%- if filter_type == 'horizontal' -%}
+            <div class="active-facets active-facets-desktop">
+              {%- for filter in results.filters -%}
+                {%- for value in filter.active_values -%}
+                  <facet-remove>
+                    <a href="{{ value.url_to_remove }}" class="active-facets__button active-facets__button--light">
+                      <span class="active-facets__button-inner button button--tertiary">
+                        {{ filter.label | escape }}: {{ value.label | escape }}
+                        <span class="svg-wrapper">
+                          {{- 'icon-close-small.svg' | inline_asset_content -}}
+                        </span>
+                        <span class="visually-hidden">{{ 'products.facets.clear_filter' | t }}</span>
+                      </span>
+                    </a>
+                  </facet-remove>
+                {%- endfor -%}
+                {% if filter.type == 'price_range' %}
+                  {% assign min = filter.min_value.value %}
+                  {% assign max = filter.max_value.value %}
+                  {%- if min != null or max != null -%}
+                    <facet-remove>
+                      <a href="{{ filter.url_to_remove }}" class="active-facets__button active-facets__button--light">
+                        <span class="active-facets__button-inner button button--tertiary">
+                          {{ min | default: 0 | money }} - {{ max | default: filter.range_max | money }}
+                          <span class="svg-wrapper">
+                            {{- 'icon-close-small.svg' | inline_asset_content -}}
+                          </span>
+                          <span class="visually-hidden">{{ 'products.facets.clear_filter' | t }}</span>
+                        </span>
+                      </a>
+                    </facet-remove>
+                  {%- endif -%}
+                {% endif %}
+              {%- endfor -%}
+              <facet-remove class="active-facets__button-wrapper">
+                <a href="{{ results_url }}" class="active-facets__button-remove underlined-link">
+                  <span>{{ 'products.facets.clear_all' | t }}</span>
+                </a>
+              </facet-remove>
+            </div>
+          {%- endif -%}
+        {% endif %}
+
+        {% if results.current_vendor or results.current_type %}
+          <input type="hidden" name="q" value="{{ results.current_vendor }}{{ results.current_type }}">
+        {% endif %}
+
+        {%- if filter_type == 'horizontal' -%}
+          {% comment %} Sorting and product count are the last elements when filter type is horizontal {% endcomment %}
+          {%- if enable_sorting -%}
+            <div class="facet-filters sorting caption">
+              <div class="facet-filters__field">
+                <h2 class="facet-filters__label caption-large text-body">
+                  <label for="SortBy">{{ 'products.facets.sort_by_label' | t }}</label>
+                </h2>
+                <div class="select">
+                  {%- assign sort_by = results.sort_by | default: results.default_sort_by -%}
+                  <select
+                    name="sort_by"
+                    class="facet-filters__sort select__select caption-large"
+                    id="SortBy"
+                    aria-describedby="a11y-refresh-page-message"
+                  >
+                    {%- for option in results.sort_options -%}
+                      <option
+                        value="{{ option.value | escape }}"
+                        {% if option.value == sort_by %}
+                          selected="selected"
+                        {% endif %}
+                      >
+                        {{ option.name | escape }}
+                      </option>
+                    {%- endfor -%}
+                  </select>
+                  <span class="svg-wrapper">
+                    {{- 'icon-caret.svg' | inline_asset_content -}}
+                  </span>
+                  <div class="custom-sort-dropdown" bis_skin_checked="1">
+                    <span class="custom-sort-current">Sort by</span>
+                    <span class="custom-sort-arrow">
+                      <svg class="icon icon-caret" viewBox="0 0 10 6">
+                        <path fill="currentColor" fill-rule="evenodd" d="M9.354.646a.5.5 0 0 0-.708 0L5 4.293 1.354.646a.5.5 0 0 0-.708.708l4 4a.5.5 0 0 0 .708 0l4-4a.5.5 0 0 0 0-.708" clip-rule="evenodd"></path>
+                      </svg>
+                    </span>
+                  </div>
+                  <div class="custom-sort-options" bis_skin_checked="1">
+                    <div class="custom-sort-option selected" data-value="manual" bis_skin_checked="1">
+                      Featured
+                    </div>
+                    <div class="custom-sort-option" data-value="relevance" bis_skin_checked="1">
+                      Relevance
+                    </div>
+                    <div class="custom-sort-option" data-value="price-ascending" bis_skin_checked="1">
+                      Price, low to high
+                    </div>
+                    <div class="custom-sort-option" data-value="price-descending" bis_skin_checked="1">
+                      Price, high to low
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {%- endif -%}
+          <div class="product-count light" role="status">
+            <h2 class="product-count__text text-body">
+              <span id="ProductCountDesktop">
+                {%- if results.results_count -%}
+                  {{ 'templates.search.results_with_count' | t: terms: results.terms, count: results.results_count }}
+                {%- elsif results.products_count == results.all_products_count -%}
+                  {{ 'products.facets.product_count_simple' | t: count: results.products_count }}
+                {%- else -%}
+                  {{
+                    'products.facets.product_count'
+                    | t: product_count: results.products_count, count: results.all_products_count
+                  }}
+                {%- endif -%}
+              </span>
+            </h2>
+            {%- render 'loading-spinner' -%}
+          </div>
+        {%- endif -%}
+      </form>
+    </facet-filters-form>
+  {%- endif -%}
+  
+ {% comment %}  Mobile Filter and Sort Layout {% endcomment %}
+<div class="mobile-filter-sort-container{% if filter_type == 'horizontal' or filter_type == 'vertical' %} medium-hide large-up-hide{% endif %}">
+  
+  <!-- Filter Button -->
+  <menu-drawer
+    class="mobile-facets__wrapper"
+    data-breakpoint="mobile"
+  >
+    <details class="mobile-facets__disclosure disclosure-has-popup">
+      <summary class="mobile-facets__open-wrapper focus-offset">
+        <span class="mobile-facets__open">
+          
+          <span class="mobile-facets__open-label button-label">
+            Filters
+          </span>
+        </span>
+        <span tabindex="0" class="mobile-facets__close">
+          <span class="svg-wrapper">
+            {{- 'icon-close.svg' | inline_asset_content -}}
+          </span>
+        </span>
+      </summary>
+      <facet-filters-form>
+        <form id="FacetFiltersFormMobile" class="mobile-facets">
+          <div class="mobile-facets__inner gradient">
+            <div class="mobile-facets__header">
+              <div class="mobile-facets__header-inner">
+                <h2 class="mobile-facets__heading">
+                  FILTERS
+                </h2>
+               
+              </div>
+            </div>
+            <div
+              id="FacetsWrapperMobile"
+              class="mobile-facets__main gradient"
+            >
+              {%- if enable_filtering -%}
+                {%- for filter in results.filters -%}
+                  {% liquid
+                    assign presentation = filter.presentation | default: default_presentation
+                    if presentation == 'image'
+                      assign visual_layout_class = 'facets-layout facets-layout-grid facets-layout-grid--' | append: presentation
+                    else
+                      assign visual_layout_class = 'facets-layout facets-layout-list facets-layout-list--' | append: presentation
+                    endif
+                  %}
+
+                  {% case filter.type %}
+                    {% when 'boolean', 'list' %}
+                      <details
+                        id="Details-Mobile-{{ filter.param_name | escape }}-{{ section.id }}"
+                        class="mobile-facets__details js-filter mobile-facets__details--inline"
+                        data-index="mobile-{{ forloop.index }}"
+                      >
+                        <summary class="mobile-facets__summary focus-inset mobile-facets__summary--inline">
+                          <div>
+                            <span>{{ filter.label | escape }}</span>
+                            <span class="mobile-facets__arrow">
+                              {{- 'icon-caret.svg' | inline_asset_content -}}
+                            </span>
+                          </div>
+                        </summary>
+                        
+                        <!-- Content appears directly below the heading -->
+                        <div class="mobile-facets__content mobile-facets__content--inline">
+                          <fieldset class="facets-wrap mobile-facets__fieldset">
+                            <legend class="visually-hidden">{{ filter.label | escape }}</legend>
+                            <ul class="{{ visual_layout_class }} mobile-facets__list list-unstyled" role="list">
+                              {%- liquid
+                                assign sorted_values = filter.values
+                                if filter.operator == 'AND'
+                                  assign active_filter_values = filter.values | where: 'active', true
+                                  assign inactive_filter_values = filter.values | where: 'active', false
+                                  assign sorted_values = active_filter_values | concat: inactive_filter_values
+                                endif
+                              -%}
+                              {%- for value in sorted_values -%}
+                                {% unless value.label == 'Out of stock' or value.value == 'out_of_stock' %}
+                                  {% liquid
+                                    assign input_id = 'Filter-' | append: filter.param_name | escape | append: '-mobile-' | append: forloop.index
+                                    assign is_disabled = false
+                                    if value.count == 0 and value.active == false
+                                      assign is_disabled = true
+                                    endif
+                                  %}
+
+                                  <li class="mobile-facets__item list-menu__item">
+                                    {%- if value.label == 'In stock' -%}
+                                      <!-- Toggle Switch for In Stock -->
+                                      <label class="mobile-facets__label mobile-facets__label--switch">
+                                        <div class="switch">
+                                          <input
+                                            type="checkbox"
+                                            name="{{ value.param_name }}"
+                                            value="{{ value.value }}"
+                                            id="{{ input_id }}"
+                                            class="mobile-facets__checkbox"
+                                            {% if value.active %}checked{% endif %}
+                                            {% if is_disabled %}disabled{% endif %}
+                                          >
+                                          <span class="slider round"></span>
+                                        </div>
+                                        <span class="facet-checkbox__text-label">In Stock Only</span>
+                                      </label>
+
+                                    {%- elsif presentation == 'swatch' -%}
+                                      <div class="facets__label mobile-facets__label facet-checkbox{% if is_disabled %} disabled{% endif %}{% if value.active %} active{% endif %}">
+                                        <div class="swatch-input-wrapper">
+                                          {% render 'swatch-input',
+                                            id: input_id,
+                                            type: 'checkbox',
+                                            name: value.param_name,
+                                            value: value.value,
+                                            product_form_id: 'FacetFiltersFormMobile',
+                                            swatch: value.swatch,
+                                            checked: value.active,
+                                            disabled: is_disabled
+                                          %}
+                                        </div>
+                                        <span class="facet-checkbox__text" aria-hidden="true">
+                                          <span class="facet-checkbox__text-label">{{- value.label | escape }}</span> ({{- value.count -}})
+                                        </span>
+                                      </div>
+
+                                    {%- else -%}
+                                      <label for="{{ input_id }}" class="facets__label mobile-facets__label facet-checkbox{% if is_disabled %} disabled{% endif %}{% if value.active %} active{% endif %}">
+                                        <input
+                                          class="mobile-facets__checkbox"
+                                          type="checkbox"
+                                          name="{{ value.param_name }}"
+                                          value="{{ value.value }}"
+                                          id="{{ input_id }}"
+                                          {% if value.active %}checked{% endif %}
+                                          {% if is_disabled %}disabled{% endif %}
+                                        >
+
+                                        {%- if presentation == 'image' -%}
+                                          <div class="facets__image-wrapper">
+                                            {%- if value.image -%}
+                                              {{
+                                                value.image
+                                                | image_url: width: 300
+                                                | image_tag: class: 'facets__image', alt: value.alt
+                                              }}
+                                            {%- endif -%}
+                                          </div>
+                                        {%- else -%}
+                                          {{- 'square.svg' | inline_asset_content -}}
+                                          <div class="svg-wrapper">
+                                            {{- 'icon-checkmark.svg' | inline_asset_content -}}
+                                          </div>
+                                        {%- endif -%}
+
+                                        <span class="facet-checkbox__text" aria-hidden="true">
+                                          <span class="facet-checkbox__text-label">{{- value.label | escape }}</span> ({{- value.count -}})
+                                        </span>
+                                      </label>
+                                    {%- endif -%}
+
+                                  </li>
+                                {% endunless %}
+                              {%- endfor -%}
+                            </ul>
+                          </fieldset>
+
+                          {%- if filter.active_values.size > 0 -%}
+                            <div class="mobile-facets__footer-inline">
+                              <facet-remove class="mobile-facets__clear-wrapper">
+                                <a href="{{ filter.url_to_remove }}" class="mobile-facets__clear underlined-link">
+                                  {{- 'products.facets.clear' | t -}}
+                                </a>
+                              </facet-remove>
+                            </div>
+                          {%- endif -%}
+                        </div>
+                      </details>
+                      <hr style="margin-top: 8px; margin-bottom: 8px;">
+
+                    {% when 'price_range' %}
+                      <details
+                        id="Details-Mobile-{{ filter.param_name | escape }}-{{ section.id }}"
+                        class="mobile-facets__details js-filter mobile-facets__details--inline"
+                        data-index="mobile-{{ forloop.index }}"
+                      >
+                        <summary class="mobile-facets__summary focus-inset mobile-facets__summary--inline">
+                          <div>
+                            <span>{{ filter.label | escape }}</span>
+                            <span class="mobile-facets__arrow">
+                              {{- 'icon-caret.svg' | inline_asset_content -}}
+                            </span>
+                          </div>
+                        </summary>
+                        
+                        <!-- Price content appears directly below the heading -->
+                        <div class="mobile-facets__content mobile-facets__content--inline">
+                          {%- assign max_price_amount = filter.range_max | money | strip_html | escape -%}
+                          <price-range class="facets__price mobile-facets__price--inline">
+                            {% render 'price-facet', filter: filter, id_prefix: 'Mobile-Filter-', filter_type: 'mobile' %}
+                          </price-range>
+
+                          {%- assign min = filter.min_value.value -%}
+                          {%- assign max = filter.max_value.value -%}
+                          {%- if min != null or max != null -%}
+                            <div class="mobile-facets__footer-inline">
+                              <facet-remove class="mobile-facets__clear-wrapper">
+                                <a href="{{ filter.url_to_remove }}" class="mobile-facets__clear underlined-link">
+                                  {{- 'products.facets.clear' | t -}}
+                                </a>
+                              </facet-remove>
+                            </div>
+                          {%- endif -%}
+                        </div>
+                      </details>
+                      <hr class="responsive-hr" style="margin-top: 8px; margin-bottom: 8px;">
+                  {% endcase %}
+                {%- endfor -%}
+              {%- endif -%}
+
+              <div class="mobile-facets__footer">
+                <facet-remove class="mobile-facets__clear-wrapper">
+                  <a href="{{ results_url }}" class="mobile-facets__clear underlined-link">
+                    {{- 'products.facets.clear_all' | t -}}
+                  </a>
+                </facet-remove>
+                <button
+                      type="button"
+                      class="prestige-btn prestige-btn-black"
+                      onclick="this.closest('.mobile-facets__wrapper').querySelector('summary').click()"
+                    >
+                      VIEW RESULTS
+                    </button>
+              </div>
+            </div>
+
+            {% if results.current_vendor or results.current_type %}
+              <input type="hidden" name="q" value="{{ results.current_vendor }}{{ results.current_type }}">
+            {% endif %}
+
+            {%- if results.terms -%}
+              <input type="hidden" name="q" value="{{ results.terms | escape }}">
+              <input name="options[prefix]" type="hidden" value="last">
+            {%- endif -%}
+          </div>
+        </form>
+      </facet-filters-form>
+    </details>
+  </menu-drawer>
+
+
+
+{%- if enable_sorting -%}
+{%- if enable_sorting -%}
+<div class="mobile-sort-dropdown">
+  <!-- Sort Button -->
+  <button class="mobile-sort-button" id="mobileSortButton">
+    <span class="mobile-sort__label">Sort By</span>
+  
+    <span class="mobile-sort__arrow">
+      {{- 'icon-caret.svg' | inline_asset_content -}}
+    </span>
+  </button>
+
+  <!-- Sort Modal -->
+  <div class="mobile-sort-modal-overlay" id="mobileSortOverlay">
+    <div class="mobile-sort-modal" id="mobileSortModal">
+      <div class="mobile-sort-modal-header">
+        <h3 class="mobile-sort-modal-title">SORT BY</h3>
+        <button class="mobile-sort-close-btn" id="closeMobileSortModal" aria-label="Close">
+          <span class="svg-wrapper">
+            {{- 'icon-close.svg' | inline_asset_content -}}
+          </span>
+        </button>
+      </div>
+      
+      <div class="mobile-sort-options-container">
+        {% for option in results.sort_options %}
+          <div class="mobile-sort-option{% if option.value == sort_by %} selected{% endif %}" 
+               data-sort-value="{{ option.value }}"
+               data-sort-url="{{ request.path }}?{% if results.terms %}q={{ results.terms | escape }}&options%5Bprefix%5D=last&{% endif %}sort_by={{ option.value }}{% for filter in results.filters %}{% for value in filter.active_values %}&{{ value.param_name }}={{ value.value | url_encode }}{% endfor %}{% endfor %}">
+            <label class="mobile-sort-option-label">
+              <input type="radio"
+                     name="mobile_sort_by"
+                     value="{{ option.value }}"
+                     id="mobile_sort_{{ forloop.index }}"
+                     {% if option.value == sort_by %}checked{% endif %}>
+              <span>{{ option.name }}</span>
+            </label>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{%- endif -%}
+  </details>
+</div>
+  {%- endif -%}
+
+
+</div>
+
+
+

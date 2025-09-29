@@ -1,0 +1,543 @@
+<!-- FREE GIFT WITH DYNAMIC QUANTITY NUMBERS - FIXED VERSION -->
+{% assign threshold_price = 10000 %}
+
+{% comment %}Get gift IDs from settings{% endcomment %}
+{% assign luggage_cover_id = settings.gift_one.variants.first.id %}
+{% assign gift_card_id = settings.gift_two.variants.first.id %}
+{% assign gift_wrap_id = settings.gift_three.variants.first.id %}
+{% assign weekender_cover_id = settings.gift_four.variants.first.id %}
+{% assign duffel_cover_id = settings.gift_five.variants.first.id %}
+
+{% comment %}Build product ID arrays from settings{% endcomment %}
+{% assign gift_card_product_ids = "" %}
+{% assign gift_wrapping_product_ids = "" %}
+{% assign luggage_cover_product_ids = "" %}
+
+{% if settings.gift_card_products %}
+  {% for product in settings.gift_card_products %}
+    {% assign gift_card_product_ids = gift_card_product_ids | append: product.id | append: "," %}
+  {% endfor %}
+{% endif %}
+
+{% if settings.gift_wrapping_products %}
+  {% for product in settings.gift_wrapping_products %}
+    {% assign gift_wrapping_product_ids = gift_wrapping_product_ids | append: product.id | append: "," %}
+  {% endfor %}
+{% endif %}
+
+{% if settings.luggage_cover_products %}
+  {% for product in settings.luggage_cover_products %}
+    {% assign luggage_cover_product_ids = luggage_cover_product_ids | append: product.id | append: "," %}
+  {% endfor %}
+{% endif %}
+
+{% assign gift_card_product_ids = gift_card_product_ids | split: "," %}
+{% assign gift_wrapping_product_ids = gift_wrapping_product_ids | split: "," %}
+{% assign luggage_cover_product_ids = luggage_cover_product_ids | split: "," %}
+
+{% comment %}Build variant arrays{% endcomment %}
+{% assign weekender_first_variant_ids = "" %}
+{% if settings.weekender_dust_cover_products %}
+  {% for product in settings.weekender_dust_cover_products %}
+    {% for variant in product.variants %}
+      {% assign weekender_first_variant_ids = weekender_first_variant_ids | append: variant.id | append: "," %}
+    {% endfor %}
+  {% endfor %}
+{% endif %}
+{% assign weekender_first_variant_ids = weekender_first_variant_ids | split: "," %}
+
+{% assign weekender_only_variant_ids = "" %}
+{% if settings.weekender_only_gift_products %}
+  {% for product in settings.weekender_only_gift_products %}
+    {% for variant in product.variants %}
+      {% assign weekender_only_variant_ids = weekender_only_variant_ids | append: variant.id | append: "," %}
+    {% endfor %}
+  {% endfor %}
+{% endif %}
+{% assign weekender_only_variant_ids = weekender_only_variant_ids | split: "," %}
+
+{% assign duffel_variant_ids = "" %}
+{% if settings.duffel_dust_cover_products %}
+  {% for product in settings.duffel_dust_cover_products %}
+    {% for variant in product.variants %}
+      {% assign duffel_variant_ids = duffel_variant_ids | append: variant.id | append: "," %}
+    {% endfor %}
+  {% endfor %}
+{% endif %}
+{% assign duffel_variant_ids = duffel_variant_ids | split: "," %}
+
+{% assign double_luggage_cover_variant_ids = "" %}
+{% if settings.double_luggage_cover_products %}
+  {% for product in settings.double_luggage_cover_products %}
+    {% for variant in product.variants %}
+      {% assign double_luggage_cover_variant_ids = double_luggage_cover_variant_ids | append: variant.id | append: "," %}
+    {% endfor %}
+  {% endfor %}
+{% endif %}
+{% assign double_luggage_cover_variant_ids = double_luggage_cover_variant_ids | split: "," %}
+
+{% comment %}Initialize all counters{% endcomment %}
+{% assign luggage_cover_in_cart = 0 %}
+{% assign gift_card_in_cart = 0 %}
+{% assign gift_wraps_in_cart = 0 %}
+{% assign weekender_cover_in_cart = 0 %}
+{% assign duffel_cover_in_cart = 0 %}
+
+{% assign luggage_cover_eligible_count = 0 %}
+{% assign double_luggage_cover_count = 0 %}
+{% assign gift_card_eligible_count = 0 %}
+{% assign gift_wrapping_eligible_count = 0 %}
+{% assign weekender_eligible_count = 0 %}
+{% assign duffel_eligible_count = 0 %}
+
+{% assign has_gift_card_eligible_product = false %}
+{% assign has_gift_wrapping_eligible_product = false %}
+{% assign has_weekender_eligible_product = false %}
+{% assign has_duffel_eligible_product = false %}
+
+{% comment %}Process cart items{% endcomment %}
+{% for item in cart.items %}
+  {% assign variant_id_str = item.variant_id | append: "" %}
+  {% assign item_product_id = item.product.id | append: "" %}
+  
+  {% comment %}Check if this is a gift item{% endcomment %}
+  {% if item.id == luggage_cover_id %}
+    {% assign luggage_cover_in_cart = item.quantity %}
+  {% elsif item.id == gift_card_id %}
+    {% assign gift_card_in_cart = item.quantity %}
+  {% elsif item.id == gift_wrap_id %}
+    {% assign gift_wraps_in_cart = item.quantity %}
+  {% elsif item.id == weekender_cover_id %}
+    {% assign weekender_cover_in_cart = item.quantity %}
+  {% elsif item.id == duffel_cover_id %}
+    {% assign duffel_cover_in_cart = item.quantity %}
+  {% else %}
+    {% comment %}FIX: Check double luggage cover FIRST (priority){% endcomment %}
+    {% assign is_in_double_list = false %}
+    {% for variant_id in double_luggage_cover_variant_ids %}
+      {% assign variant_id_clean = variant_id | strip %}
+      {% if variant_id_clean != "" and variant_id_clean == variant_id_str %}
+        {% assign is_in_double_list = true %}
+        {% assign double_luggage_cover_count = double_luggage_cover_count | plus: item.quantity %}
+        {% comment %}Double items automatically enable gift wrapping{% endcomment %}
+        {% assign has_gift_wrapping_eligible_product = true %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+    
+    {% comment %}Only count for regular luggage if NOT in double list{% endcomment %}
+    {% if is_in_double_list == false %}
+      {% for product_id in luggage_cover_product_ids %}
+        {% assign product_id_str = product_id | strip %}
+        {% if product_id_str != "" and product_id_str == item_product_id %}
+          {% assign luggage_cover_eligible_count = luggage_cover_eligible_count | plus: item.quantity %}
+          {% break %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+    
+    {% comment %}Check gift card eligibility{% endcomment %}
+    {% for product_id in gift_card_product_ids %}
+      {% assign product_id_str = product_id | strip %}
+      {% if product_id_str != "" and product_id_str == item_product_id %}
+        {% assign has_gift_card_eligible_product = true %}
+        {% assign gift_card_eligible_count = gift_card_eligible_count | plus: item.quantity %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+    
+    {% comment %}FIX: Gift Wrapping - ALWAYS count if in wrapping list (even if also in double list){% endcomment %}
+    {% for product_id in gift_wrapping_product_ids %}
+      {% assign product_id_str = product_id | strip %}
+      {% if product_id_str != "" and product_id_str == item_product_id %}
+        {% assign has_gift_wrapping_eligible_product = true %}
+        {% assign gift_wrapping_eligible_count = gift_wrapping_eligible_count | plus: item.quantity %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+    
+    {% comment %}Check weekender variants{% endcomment %}
+    {% for variant_id in weekender_first_variant_ids %}
+      {% assign variant_id_clean = variant_id | strip %}
+      {% if variant_id_clean != "" and variant_id_clean == variant_id_str %}
+        {% assign has_weekender_eligible_product = true %}
+        {% assign weekender_eligible_count = weekender_eligible_count | plus: item.quantity %}
+        {% assign has_gift_card_eligible_product = true %}
+        {% assign has_gift_wrapping_eligible_product = true %}
+        {% if is_in_double_list == false %}
+          {% assign gift_wrapping_eligible_count = gift_wrapping_eligible_count | plus: item.quantity %}
+        {% endif %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+
+    {% comment %}Check weekender-only variants{% endcomment %}
+    {% for variant_id in weekender_only_variant_ids %}
+      {% assign variant_id_clean = variant_id | strip %}
+      {% if variant_id_clean != "" and variant_id_clean == variant_id_str %}
+        {% assign has_weekender_eligible_product = true %}
+        {% assign weekender_eligible_count = weekender_eligible_count | plus: item.quantity %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+
+    {% comment %}Check duffel variants{% endcomment %}
+    {% for variant_id in duffel_variant_ids %}
+      {% assign variant_id_clean = variant_id | strip %}
+      {% if variant_id_clean != "" and variant_id_clean == variant_id_str %}
+        {% assign has_duffel_eligible_product = true %}
+        {% assign duffel_eligible_count = duffel_eligible_count | plus: item.quantity %}
+        {% assign has_gift_card_eligible_product = true %}
+        {% assign has_gift_wrapping_eligible_product = true %}
+        {% if is_in_double_list == false %}
+          {% assign gift_wrapping_eligible_count = gift_wrapping_eligible_count | plus: item.quantity %}
+        {% endif %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+{% endfor %}
+
+{% comment %}Calculate expected quantities{% endcomment %}
+{% assign double_luggage_covers = double_luggage_cover_count | times: 2 %}
+{% assign expected_luggage_cover_count = luggage_cover_eligible_count | plus: double_luggage_covers %}
+
+{% if has_gift_card_eligible_product %}
+  {% assign expected_gift_card_count = 1 %}
+{% else %}
+  {% assign expected_gift_card_count = 0 %}
+{% endif %}
+
+{% assign expected_gift_wrapping_count = 0 %}
+{% if has_gift_wrapping_eligible_product %}
+  {% comment %}FIX: Double items get 2x wrapping{% endcomment %}
+  {% assign double_wrapping_covers = double_luggage_cover_count | times: 2 %}
+  {% assign expected_gift_wrapping_count = gift_wrapping_eligible_count | plus: double_wrapping_covers %}
+  
+  {% comment %}Add from weekender-only if also in gift wrapping settings{% endcomment %}
+  {% for item in cart.items %}
+    {% assign variant_id_str = item.variant_id | append: "" %}
+    {% assign item_product_id = item.product.id | append: "" %}
+    
+    {% for variant_id in weekender_only_variant_ids %}
+      {% assign variant_id_clean = variant_id | strip %}
+      {% if variant_id_clean == variant_id_str %}
+        {% for product_id in gift_wrapping_product_ids %}
+          {% assign product_id_str = product_id | strip %}
+          {% if product_id_str == item_product_id %}
+            {% assign expected_gift_wrapping_count = expected_gift_wrapping_count | plus: item.quantity %}
+            {% break %}
+          {% endif %}
+        {% endfor %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+{% endif %}
+
+{% assign expected_weekender_count = weekender_eligible_count %}
+{% assign expected_duffel_count = duffel_eligible_count %}
+
+{% comment %}Determine which gifts to show{% endcomment %}
+{% assign show_luggage_cover = false %}
+{% assign show_weekender_gift = false %}
+{% assign show_duffel_gift = false %}
+{% assign show_gift_card = false %}
+{% assign show_gift_wrapping = false %}
+
+{% if cart.total_price >= threshold_price and luggage_cover_eligible_count > 0 or double_luggage_cover_count > 0 or luggage_cover_in_cart > 0 %}
+  {% assign show_luggage_cover = true %}
+{% endif %}
+
+{% if has_weekender_eligible_product or weekender_cover_in_cart > 0 %}
+  {% assign show_weekender_gift = true %}
+{% endif %}
+
+{% if has_duffel_eligible_product or duffel_cover_in_cart > 0 %}
+  {% assign show_duffel_gift = true %}
+{% endif %}
+
+{% if has_gift_card_eligible_product or gift_card_in_cart > 0 %}
+  {% assign show_gift_card = true %}
+{% endif %}
+
+{% if has_gift_wrapping_eligible_product or gift_wraps_in_cart > 0 %}
+  {% assign show_gift_wrapping = true %}
+{% endif %}
+
+{% comment %}Calculate display quantities{% endcomment %}
+{% assign display_luggage_cover_qty = luggage_cover_in_cart %}
+{% assign display_weekender_qty = weekender_cover_in_cart %}
+{% assign display_duffel_qty = duffel_cover_in_cart %}
+{% assign display_gift_card_qty = gift_card_in_cart %}
+{% assign display_gift_wrapping_qty = gift_wraps_in_cart %}
+
+{% if show_luggage_cover and display_luggage_cover_qty == 0 %}
+  {% assign display_luggage_cover_qty = expected_luggage_cover_count %}
+{% endif %}
+
+{% if show_weekender_gift and display_weekender_qty == 0 %}
+  {% assign display_weekender_qty = expected_weekender_count %}
+{% endif %}
+
+{% if show_duffel_gift and display_duffel_qty == 0 %}
+  {% assign display_duffel_qty = expected_duffel_count %}
+{% endif %}
+
+{% if show_gift_card and display_gift_card_qty == 0 %}
+  {% assign display_gift_card_qty = expected_gift_card_count %}
+{% endif %}
+
+{% if show_gift_wrapping and display_gift_wrapping_qty == 0 %}
+  {% assign display_gift_wrapping_qty = expected_gift_wrapping_count %}
+{% endif %}
+
+{% comment %}Get gift prices{% endcomment %}
+{% assign luggagecover_price = 0 %}
+{% assign giftcard_price = 0 %}
+{% assign lifetime_warranty_price = 0 %}
+{% assign weekender_cover_price = 0 %}
+{% assign duffel_cover_price = 0 %}
+
+{% if settings.use_static_prices %}
+  {% assign luggagecover_price = settings.luggagecover_price %}
+  {% assign giftcard_price = settings.giftcard_price %}
+  {% assign lifetime_warranty_price = settings.lifetime_warranty_price %}
+  {% assign weekender_cover_price = settings.dust_cover_price %}
+  {% assign duffel_cover_price = settings.duffel_dust_cover_price %}
+{% else %}
+  {% assign luggagecover_product = all_products[settings.gift_one] %}
+  {% assign giftcard_product = all_products[settings.gift_two] %}
+  {% assign lifetime_warranty_product = all_products[settings.gift_three] %}
+  {% assign weekender_cover_product = all_products[settings.gift_four] %}
+  {% assign duffel_cover_product = all_products[settings.gift_five] %}
+  
+  {% if luggagecover_product != blank %}
+    {% if luggagecover_product.price == 0 %}
+      {% assign luggagecover_price = luggagecover_product.compare_at_price %}
+    {% else %}
+      {% assign luggagecover_price = luggagecover_product.price %}
+    {% endif %}
+  {% else %}
+    {% assign luggagecover_price = settings.luggagecover_price %}
+  {% endif %}
+
+  {% if giftcard_product != blank %}
+    {% if giftcard_product.price == 0 %}
+      {% assign giftcard_price = giftcard_product.compare_at_price %}
+    {% else %}
+      {% assign giftcard_price = giftcard_product.price %}
+    {% endif %}
+  {% else %}
+    {% assign giftcard_price = settings.giftcard_price %}
+  {% endif %}
+
+  {% if lifetime_warranty_product != blank %}
+    {% if lifetime_warranty_product.price == 0 %}
+      {% assign lifetime_warranty_price = lifetime_warranty_product.compare_at_price %}
+    {% else %}
+      {% assign lifetime_warranty_price = lifetime_warranty_product.price %}
+    {% endif %}
+  {% else %}
+    {% assign lifetime_warranty_price = settings.lifetime_warranty_price %}
+  {% endif %}
+
+  {% if weekender_cover_product != blank %}
+    {% if weekender_cover_product.price == 0 %}
+      {% assign weekender_cover_price = weekender_cover_product.compare_at_price %}
+    {% else %}
+      {% assign weekender_cover_price = weekender_cover_product.price %}
+    {% endif %}
+  {% else %}
+    {% assign weekender_cover_price = settings.dust_cover_price %}
+  {% endif %}
+
+  {% if duffel_cover_product != blank %}
+    {% if duffel_cover_product.price == 0 %}
+      {% assign duffel_cover_price = duffel_cover_product.compare_at_price %}
+    {% else %}
+      {% assign duffel_cover_price = duffel_cover_product.price %}
+    {% endif %}
+  {% else %}
+    {% assign duffel_cover_price = settings.duffel_dust_cover_price %}
+  {% endif %}
+{% endif %}
+
+{% comment %}Calculate totals{% endcomment %}
+{% assign total_gifts_in_cart = luggage_cover_in_cart | plus: gift_wraps_in_cart | plus: gift_card_in_cart | plus: weekender_cover_in_cart | plus: duffel_cover_in_cart %}
+
+{% assign actual_gift_value = 0 %}
+{% if luggage_cover_in_cart > 0 %}
+  {% assign actual_gift_value = actual_gift_value | plus: luggagecover_price | times: luggage_cover_in_cart %}
+{% endif %}
+{% if gift_wraps_in_cart > 0 %}
+  {% assign actual_gift_value = actual_gift_value | plus: lifetime_warranty_price | times: gift_wraps_in_cart %}
+{% endif %}
+{% if gift_card_in_cart > 0 %}
+  {% assign actual_gift_value = actual_gift_value | plus: giftcard_price | times: gift_card_in_cart %}
+{% endif %}
+{% if weekender_cover_in_cart > 0 %}
+  {% assign actual_gift_value = actual_gift_value | plus: weekender_cover_price | times: weekender_cover_in_cart %}
+{% endif %}
+{% if duffel_cover_in_cart > 0 %}
+  {% assign actual_gift_value = actual_gift_value | plus: duffel_cover_price | times: duffel_cover_in_cart %}
+{% endif %}
+
+{% assign expected_gift_value = 0 %}
+{% if show_luggage_cover %}
+  {% assign expected_gift_value = expected_gift_value | plus: luggagecover_price | times: display_luggage_cover_qty %}
+{% endif %}
+{% if show_weekender_gift %}
+  {% assign expected_gift_value = expected_gift_value | plus: weekender_cover_price | times: display_weekender_qty %}
+{% endif %}
+{% if show_duffel_gift %}
+  {% assign expected_gift_value = expected_gift_value | plus: duffel_cover_price | times: display_duffel_qty %}
+{% endif %}
+{% if show_gift_card %}
+  {% assign expected_gift_value = expected_gift_value | plus: giftcard_price | times: display_gift_card_qty %}
+{% endif %}
+{% if show_gift_wrapping %}
+  {% assign expected_gift_value = expected_gift_value | plus: lifetime_warranty_price | times: display_gift_wrapping_qty %}
+{% endif %}
+
+{% assign expected_total_gifts = 0 %}
+{% if show_luggage_cover %}
+  {% assign expected_total_gifts = expected_total_gifts | plus: display_luggage_cover_qty %}
+{% endif %}
+{% if show_weekender_gift %}
+  {% assign expected_total_gifts = expected_total_gifts | plus: display_weekender_qty %}
+{% endif %}
+{% if show_duffel_gift %}
+  {% assign expected_total_gifts = expected_total_gifts | plus: display_duffel_qty %}
+{% endif %}
+{% if show_gift_card %}
+  {% assign expected_total_gifts = expected_total_gifts | plus: display_gift_card_qty %}
+{% endif %}
+{% if show_gift_wrapping %}
+  {% assign expected_total_gifts = expected_total_gifts | plus: display_gift_wrapping_qty %}
+{% endif %}
+
+{% assign display_total_gifts = total_gifts_in_cart %}
+{% assign display_gift_value = actual_gift_value %}
+
+{% if total_gifts_in_cart == 0 and expected_total_gifts > 0 %}
+  {% assign display_total_gifts = expected_total_gifts %}
+  {% assign display_gift_value = expected_gift_value %}
+{% endif %}
+
+{% assign show_gift_section = false %}
+{% if total_gifts_in_cart > 0 or show_luggage_cover or show_weekender_gift or show_duffel_gift or show_gift_card or show_gift_wrapping %}
+  {% assign show_gift_section = true %}
+{% endif %}
+
+{% if show_gift_section %}
+<div class="cart__free-gift--outer">
+  <div class="cart__free-gift--header">
+    {% if settings.cart_gift_icon %}
+      <img src="{{ settings.cart_gift_icon | img_url: 'master' }}" alt="party popper icon"> 
+    {% endif %}
+    
+    {% if display_total_gifts > 0 %}
+      {% if display_total_gifts == 1 %}1 Free Gift{% else %}{{ display_total_gifts }} Free Gifts{% endif %}
+      - <span class="gift--value--total">
+        {% if settings.use_static_prices %}${{ display_gift_value }}{% else %}{{ display_gift_value | money | replace: '.00', '' }}{% endif %}
+      </span> Value
+    {% else %}
+      Free Gifts Available!
+    {% endif %}
+  </div>
+
+  {% if show_luggage_cover %}
+    <div class="cart__free-gift free-gift-in_cart first--gift-card {% if luggage_cover_in_cart == 0 %}potential-gift{% endif %}">
+      <div class="cart__free-gift--items">
+        <div class="cart__free-gift--item">
+          {% if settings.luggage_cover_image %}<img src="{{ settings.luggage_cover_image | img_url: 'master' }}" alt="Nobl Luggage Cover">{% endif %}
+          <div class="free-gift__item-info">
+            <div class="free-gift__item--title">{{ settings.luggage_cover_text }}</div>
+            {% if display_luggage_cover_qty > 0 %}<span class="free-gift__quantity-badge" style="font-weight: 600 !important;">{{ display_luggage_cover_qty }}</span>{% endif %}
+            <div class="free-gift__item--price text-subdued">
+              <span class="price line-through">{% if settings.use_static_prices %}${{ luggagecover_price }}{% else %}{{ luggagecover_price | money | replace: '.00', '' }}{% endif %}</span>
+              <span>FREE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if show_weekender_gift %}
+    <div class="cart__free-gift free-gift-in_cart {% if luggage_cover_in_cart == 0 and weekender_cover_in_cart > 0 %}first--gift-card{% endif %} {% if weekender_cover_in_cart == 0 %}potential-gift{% endif %}">
+      <div class="cart__free-gift--items">
+        <div class="cart__free-gift--item">
+          {% if settings.dust_cover_image %}<img src="{{ settings.dust_cover_image | img_url: 'master' }}" alt="Weekender Dust Cover">{% endif %}
+          <div class="free-gift__item-info">
+            <div class="free-gift__item--title">{{ settings.dust_cover_text }}</div>
+            {% if display_weekender_qty > 0 %}<span class="free-gift__quantity-badge" style="font-weight: 600 !important;">{{ display_weekender_qty }}</span>{% endif %}
+            <div class="free-gift__item--price text-subdued">
+              <span class="price line-through">{% if settings.use_static_prices %}${{ weekender_cover_price }}{% else %}{{ weekender_cover_price | money | replace: '.00', '' }}{% endif %}</span>
+              <span>FREE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if show_duffel_gift %}
+    <div class="cart__free-gift free-gift-in_cart {% if luggage_cover_in_cart == 0 and weekender_cover_in_cart == 0 and duffel_cover_in_cart > 0 %}first--gift-card{% endif %} {% if duffel_cover_in_cart == 0 %}potential-gift{% endif %}">
+      <div class="cart__free-gift--items">
+        <div class="cart__free-gift--item">
+          {% if settings.duffel_dust_cover_image %}<img src="{{ settings.duffel_dust_cover_image | img_url: 'master' }}" alt="Duffel Dust Cover">{% endif %}
+          <div class="free-gift__item-info">
+            <div class="free-gift__item--title">{{ settings.duffel_dust_cover_text }}</div>
+            {% if display_duffel_qty > 0 %}<span class="free-gift__quantity-badge" style="font-weight: 600 !important;">{{ display_duffel_qty }}</span>{% endif %}
+            <div class="free-gift__item--price text-subdued">
+              <span class="price line-through">{% if settings.use_static_prices %}${{ duffel_cover_price }}{% else %}{{ duffel_cover_price | money | replace: '.00', '' }}{% endif %}</span>
+              <span>FREE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+  
+  {% if show_gift_card %}
+    <div class="cart__free-gift gift-card-in_cart {% if luggage_cover_in_cart == 0 and weekender_cover_in_cart == 0 and duffel_cover_in_cart == 0 and gift_card_in_cart > 0 %}first--gift-card{% endif %} {% if gift_card_in_cart == 0 %}potential-gift{% endif %}">
+      <div class="cart__free-gift--items">
+        <div class="cart__free-gift--item gift--card_image">
+          {% if settings.gift_card_image %}<img src="{{ settings.gift_card_image | img_url: 'master' }}" alt="nobl gift card">{% endif %}
+          <div class="free-gift__item-info">
+            <div class="free-gift__item--title">
+              {% if settings.use_static_prices %}${{ giftcard_price }}{% else %}{{ giftcard_price | money | replace: '.00', '' }}{% endif %} 
+              {{ settings.gift_card_text }}
+            </div>
+            {% if display_gift_card_qty > 0 %}<span class="free-gift__quantity-badge" style="font-weight: 600 !important;">{{ display_gift_card_qty }}</span>{% endif %}
+            <div class="free-gift__item--price text-subdued">
+              <span class="price line-through">{% if settings.use_static_prices %}${{ giftcard_price }}{% else %}{{ giftcard_price | money | replace: '.00', '' }}{% endif %}</span>
+              <span>FREE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if show_gift_wrapping %}
+    <div class="cart__free-gift gift-wraps-in_cart {% if luggage_cover_in_cart == 0 and gift_card_in_cart == 0 and weekender_cover_in_cart == 0 and duffel_cover_in_cart == 0 and gift_wraps_in_cart > 0 %}first--gift-card{% endif %} {% if gift_wraps_in_cart == 0 %}potential-gift{% endif %}">
+      <div class="cart__free-gift--items">
+        <div class="cart__free-gift--item gift--card_image">
+          {% if settings.lifetime_warranty_image %}<img src="{{ settings.lifetime_warranty_image | img_url: 'master' }}" alt="Nobl Package Protection">{% endif %}
+          <div class="free-gift__item-info">
+            <div class="free-gift__item--title">{{ settings.lifetime_warranty_text }}</div>
+            {% if display_gift_wrapping_qty > 0 %}<span class="free-gift__quantity-badge" style="font-weight: 600 !important;">{{ display_gift_wrapping_qty }}</span>{% endif %}
+            <div class="free-gift__item--price text-subdued">
+              <span class="price line-through">{% if settings.use_static_prices %}${{ lifetime_warranty_price }}{% else %}{{ lifetime_warranty_price | money | replace: '.00', '' }}{% endif %}</span>
+              <span>FREE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endif %} 

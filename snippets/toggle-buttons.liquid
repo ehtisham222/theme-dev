@@ -1,0 +1,70 @@
+{{ 'toggle-buttons.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'toggle-buttons.js' | asset_url }}" defer></script>
+<product-comparison>
+<div class="product-comparison" style="--margin-bottom:{{ block.settings.margin_bottom }}px;" {{ block.shopify_attributes }}>
+  {% if block.settings.section_title != blank %}
+    <div class="product-comparison__header">
+      <p class="product-comparison__title">{{ block.settings.section_title }}</p>
+    </div>
+  {% endif %}
+  
+  <div class="product-comparison__content">
+    <ul class="product-comparison__list grid-lg-2-md-1 gap-20 list-default" data-current-handle="{{ product.handle }}">
+      {% if block.settings.product_one_title != blank %}
+        {% assign clean_url_one = block.settings.product_one_url | split: '?' | first %}
+        {% assign product_handle_one = clean_url_one | split: '/products/' | last %}
+        <li class="product-comparison__item {% if block.settings.product_one_badge != blank %}product-comparison__item--with-badge{% endif %} {% if product.handle == product_handle_one %}product-comparison__item--selected{% endif %}" 
+            data-product-url="{{ clean_url_one }}" 
+            data-product-handle="{{ product_handle_one }}"
+            data-size-type="regular"
+            data-product-number="one">
+          {% if block.settings.product_one_badge != blank %}
+            <span class="product-comparison__badge product-comparison__badge--{{ block.settings.product_one_badge_style }}">{{ block.settings.product_one_badge }}</span>
+          {% endif %}
+          <div class="product-comparison__card">
+            <h3 class="product-comparison__card-title">{{ block.settings.product_one_title }}</h3>
+            {% if block.settings.product_one_features != blank %}
+              <ul class="product-comparison__features">
+                {% assign features = block.settings.product_one_features | split: '|' %}
+                {% for feature in features %}
+                  {% unless feature == blank %}
+                    <li class="product-comparison__feature">{{ feature | strip }}</li>
+                  {% endunless %}
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        </li>
+      {% endif %}
+      
+      {% if block.settings.product_two_title != blank %}
+        {% assign clean_url_two = block.settings.product_two_url | split: '?' | first %}
+        {% assign product_handle_two = clean_url_two | split: '/products/' | last %}
+        <li class="product-comparison__item {% if block.settings.product_two_badge != blank %}product-comparison__item--with-badge{% endif %} {% if product.handle == product_handle_two %}product-comparison__item--selected{% endif %}" 
+            data-product-url="{{ clean_url_two }}" 
+            data-product-handle="{{ product_handle_two }}"
+            data-size-type="expandable"
+            data-product-number="two">
+          {% if block.settings.product_two_badge != blank %}
+            <span class="product-comparison__badge product-comparison__badge--{{ block.settings.product_two_badge_style }}">{{ block.settings.product_two_badge }}</span>
+          {% endif %}
+          <div class="product-comparison__card">
+            <h3 class="product-comparison__card-title">{{ block.settings.product_two_title }}</h3>
+            {% if block.settings.product_two_features != blank %}
+              <ul class="product-comparison__features">
+                {% assign features = block.settings.product_two_features | split: '|' %}
+                {% for feature in features %}
+                  {% unless feature == blank %}
+                    <li class="product-comparison__feature">{{ feature | strip }}</li>
+                  {% endunless %}
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        </li>
+      {% endif %}
+    </ul>
+  </div>
+</div>
+</product-comparison>
+

@@ -1,0 +1,305 @@
+{% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
+{%- if predictive_search.performed -%}
+  {% assign first_column_results_size = predictive_search.resources.queries.size %}
+  <div id="predictive-search-results" role="listbox">
+    {%- if first_column_results_size > 0 or predictive_search.resources.products.size > 0 or predictive_search.resources.collections.size > 0 or predictive_search.resources.pages.size > 0 or predictive_search.resources.articles.size > 0 -%}
+    <div
+  id="predictive-search-results-groups-wrapper"
+  class="predictive-search__results-groups-wrapper{% if predictive_search.resources.queries.size > 0 %} predictive-search__results-groups-wrapper--has-suggestions{% endif %}{% unless predictive_search.resources.products.size > 0 or predictive_search.resources.collections.size > 0 or predictive_search.resources.pages.size > 0 or predictive_search.resources.articles.size > 0 %} predictive-search__results-groups-wrapper--no-products{% endunless %}"
+>
+
+    {%- endif -%}
+    
+    {%- comment -%}
+      LEFT COLUMN - Suggestions only (unchanged)
+    {%- endcomment -%}
+    {%- if first_column_results_size > 0 -%}
+      <div class="predictive-search__result-group" >
+        {%- if predictive_search.resources.queries.size > 0 -%}
+          <div>
+            <h3 id="predictive-search-queries" class="predictive-search__heading text-body caption-with-letter-spacing">
+              {{- 'templates.search.suggestions' | t -}}
+            </h3>
+            <ul
+              id="predictive-search-results-queries-list"
+              class="predictive-search__results-list list-unstyled"
+              role="group"
+              aria-labelledby="predictive-search-queries"
+            >
+              {%- for query in predictive_search.resources.queries -%}
+                <li
+                  id="predictive-search-option-query-{{ forloop.index }}"
+                  class="predictive-search__list-item"
+                  role="option"
+                  aria-selected="false"
+                >
+                  <a href="{{ query.url }}" class="predictive-search__item link link--text" tabindex="-1">
+                    <div class="predictive-search__item-content predictive-search__item-content--centered">
+                      <p
+                        class="predictive-search__item-heading predictive-search__item-query-result h5"
+                        aria-label="{{ query.text }}"
+                      >
+                        {{ query.styled_text }}
+                      </p>
+                    </div>
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    
+    {%- comment -%}
+      RIGHT COLUMN - Tabbed Interface with Global Settings
+    {%- endcomment -%}
+    {%- assign has_products = 0 -%}
+    {%- assign has_collections = 0 -%}
+    {%- assign has_pages = 0 -%}
+    
+    {%- if settings.predictive_search_show_products and predictive_search.resources.products.size > 0 -%}
+      {%- assign has_products = predictive_search.resources.products.size -%}
+    {%- endif -%}
+    
+    {%- if settings.predictive_search_show_collections and predictive_search.resources.collections.size > 0 -%}
+      {%- assign has_collections = predictive_search.resources.collections.size -%}
+    {%- endif -%}
+    
+    {%- if settings.predictive_search_show_pages -%}
+      {%- assign pages_count = predictive_search.resources.pages.size | plus: predictive_search.resources.articles.size -%}
+      {%- assign has_pages = pages_count -%}
+    {%- endif -%}
+
+    {%- if has_products > 0 or has_collections > 0 or has_pages > 0 -%}
+      {%- comment -%}
+        Choose default tab based on settings
+      {%- endcomment -%}
+      {% assign default_tab = settings.predictive_search_default_tab | default: 'products' %}
+      
+      {%- comment -%} Validate default tab is actually available {%- endcomment -%}
+      {% if default_tab == 'products' and has_products == 0 %}
+        {% if has_collections > 0 %}
+          {% assign default_tab = 'collections' %}
+        {% elsif has_pages > 0 %}
+          {% assign default_tab = 'pages' %}
+        {% endif %}
+      {% elsif default_tab == 'collections' and has_collections == 0 %}
+        {% if has_products > 0 %}
+          {% assign default_tab = 'products' %}
+        {% elsif has_pages > 0 %}
+          {% assign default_tab = 'pages' %}
+        {% endif %}
+      {% elsif default_tab == 'pages' and has_pages == 0 %}
+        {% if has_products > 0 %}
+          {% assign default_tab = 'products' %}
+        {% elsif has_collections > 0 %}
+          {% assign default_tab = 'collections' %}
+        {% endif %}
+      {% endif %}
+
+      <div class="predictive-search__result-group">
+        <div class="ps-tabs" role="tablist" aria-label="Search result types">
+
+          {%- comment -%} Hidden radios (siblings of panels) {%- endcomment -%}
+          {% if has_products > 0 %}
+            <input type="radio" id="ps-tab-products" name="ps-tabs" class="ps-tab-input" {% if default_tab == 'products' %}checked{% endif %} />
+          {% endif %}
+          {% if has_collections > 0 %}
+            <input type="radio" id="ps-tab-collections" name="ps-tabs" class="ps-tab-input" {% if default_tab == 'collections' %}checked{% endif %} />
+          {% endif %}
+          {% if has_pages > 0 %}
+            <input type="radio" id="ps-tab-pages" name="ps-tabs" class="ps-tab-input" {% if default_tab == 'pages' %}checked{% endif %} />
+          {% endif %}
+
+          {%- comment -%} Tab labels with custom text {%- endcomment -%}
+          <div class="ps-tab-nav">
+            {% if has_products > 0 %}
+             <h3> <label for="ps-tab-products" class="ps-tab-label" role="tab" aria-controls="ps-panel-products" tabindex="0">
+                {{ settings.search_products_label | default: 'Products' }}
+              </label> </h3>
+            {% endif %}
+            {% if has_collections > 0 %}
+            <h3> <label for="ps-tab-collections" class="ps-tab-label" role="tab" aria-controls="ps-panel-collections" tabindex="0">
+              {{ settings.search_collections_label | default: 'Collections' }}
+            </label> </h3>
+            {% endif %}
+            {% if has_pages > 0 %}
+            <h3>  <label for="ps-tab-pages" class="ps-tab-label text-body caption-with-letter-spacing" role="tab" aria-controls="ps-panel-pages" tabindex="0">
+                {{ settings.search_pages_label | default: 'Pages' }}
+              </label> </h3>
+            {% endif %}
+          </div>
+
+          {%- comment -%} Panels {%- endcomment -%}
+          <div class="ps-tab-panels">
+            {% if has_products > 0 %}
+              <div id="ps-panel-products" class="ps-tab-panel" data-tab-panel="products" role="tabpanel" aria-labelledby="ps-tab-products">
+               
+                <div
+                  id="predictive-search-results-products-list"
+                  class="predictive-search__products-grid grid product-grid"
+                  role="group"
+                  aria-labelledby="predictive-search-products"
+                >
+                  {%- assign max_products = settings.predictive_search_max_products | default: 4 -%}
+                  {%- assign displayed_products = predictive_search.resources.products | slice: 0, max_products -%}
+                  {%- for product in displayed_products -%}
+                    <div
+                      id="predictive-search-option-product-{{ forloop.index }}"
+                      class="predictive-search__product-card"
+                      role="option"
+                      aria-selected="false"
+                    >
+                      {%- render 'card-product',
+                        card_product: product,
+                        media_aspect_ratio: 'adapt',
+                        show_secondary_image: false,
+                        show_vendor: settings.predictive_search_show_vendor,
+                        show_rating: false,
+                        extend_height: true,
+                        lazy_load: false,
+                        skip_styles: true,
+                        quick_add: 'none',
+                        section_id: 'predictive-search',
+                        horizontal_class: false,
+                        horizontal_quick_add: false
+                      -%}
+                    </div>
+                  {%- endfor -%}
+                </div>
+              {% if predictive_search.resources.products.size > 0 %}
+                <div class="predictive-search__view-all" style="text-align: center; margin-top: 45px; margin-bottom: 45px;">
+                  <a 
+                    href="{{ routes.search_url }}?q={{ predictive_search.terms | url_encode }}" 
+                    class="prestige-btn prestige-btn-black">
+                    VIEW ALL RESULTS
+                  </a>
+                </div>
+              {% endif %}
+              </div>
+            {% endif %}
+           {% if has_collections > 0 %}
+             <div id="ps-panel-collections" class="ps-tab-panel" data-tab-panel="collections" role="tabpanel" aria-labelledby="ps-tab-collections">
+                <ul
+                  id="predictive-search-results-collections-list"
+                  class="predictive-search__results-list list-unstyled nobl-search-col"
+                  role="group"
+                  aria-labelledby="predictive-search-collections"
+                >
+            {%- for collection in predictive_search.resources.collections -%}
+                <li
+                  id="predictive-search-option-collection-{{ forloop.index }}"
+                  class="predictive-search__list-item"
+                  role="option"
+                  aria-selected="false"
+                >
+          <a href="{{ collection.url }}" class="predictive-search__item link link--text" tabindex="-1">
+            <div class="predictive-search__item-content" style="display:block;">
+              {% if collection.image %}
+                <img
+                  src="{{ collection.image | img_url : 'master' }}"  
+                  alt="{{ collection.title | escape }}"
+                  loading="lazy"
+                >
+              {% endif %}
+              <p class="predictive-search__item-heading h5" style="margin-top:0px;">{{ collection.title | escape }}</p>
+            </div>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+{% endif %}
+
+            {% if has_pages > 0 %}
+              <div id="ps-panel-pages" class="ps-tab-panel" data-tab-panel="pages" role="tabpanel" aria-labelledby="ps-tab-pages">
+              
+                <ul
+                  id="predictive-search-results-pages-list"
+                  class="predictive-search__results-list list-unstyled"
+                  role="group"
+                  aria-labelledby="predictive-search-pages"
+                >
+                  {%- for page in predictive_search.resources.pages -%}
+                    <li
+                      id="predictive-search-option-page-{{ forloop.index }}"
+                      class="predictive-search__list-item"
+                      role="option"
+                      aria-selected="false"
+                    >
+                      <a href="{{ page.url }}" class="predictive-search__item link link--text" tabindex="-1">
+                        <div class="predictive-search__item-content predictive-search__item-content--centered">
+                          <p class="predictive-search__item-heading h5">{{ page.title | escape }}</p>
+                        </div>
+                      </a>
+                    </li>
+                  {%- endfor -%}
+                  {%- for article in predictive_search.resources.articles -%}
+                    <li
+                      id="predictive-search-option-article-{{ forloop.index }}"
+                      class="predictive-search__list-item"
+                      role="option"
+                      aria-selected="false"
+                    >
+                      <a href="{{ article.url }}" class="predictive-search__item link link--text" tabindex="-1">
+                        <div class="predictive-search__item-content predictive-search__item-content--centered">
+                          <p class="predictive-search__item-heading h5">{{ article.title | escape }}</p>
+                        </div>
+                      </a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {%- endif -%}
+   <div id="predictive-search-results" role="listbox">
+  {%- if first_column_results_size > 0 or has_products > 0 or has_collections > 0 or has_pages > 0 -%}
+
+    <!-- Your normal predictive search results go here -->
+
+  {%- else -%}
+    <div style="display: flex; justify-content: center; align-items: center; height: 200px; text-align: center;">
+      <p style="font-size: 18px; font-weight: 400; margin: 0;">
+        {{ settings.search_no_results_message | default: 'No results could be found. Please try again with a different query.' }}
+      </p>
+    </div>
+  {%- endif -%}
+
+  {%- render 'loading-spinner', class: 'predictive-search__loading-state' -%}
+</div>
+
+  <span class="hidden" data-predictive-search-live-region-count-value>
+    {% liquid
+      assign total_results = 0
+      assign total_results = total_results | plus: predictive_search.resources.products.size
+      assign total_results = total_results | plus: predictive_search.resources.collections.size
+      assign total_results = total_results | plus: predictive_search.resources.pages.size
+      assign total_results = total_results | plus: predictive_search.resources.articles.size
+      assign total_results = total_results | plus: first_column_results_size
+
+      if total_results == 0
+        echo 'templates.search.no_results' | t: terms: predictive_search.terms
+      else
+        echo 'templates.search.results_with_count' | t: count: total_results | append: ': '
+        if predictive_search.resources.queries.size > 0
+          echo 'templates.search.results_suggestions_with_count' | t: count: predictive_search.resources.queries.size | append: ', '
+        endif
+        if predictive_search.resources.collections.size > 0
+          assign collections_text = 'general.search.collections' | t | default: 'Collections'
+          echo collections_text | append: ': ' | append: predictive_search.resources.collections.size | append: ', '
+        endif
+        if predictive_search.resources.pages.size > 0 or predictive_search.resources.articles.size > 0
+          assign count_pages = predictive_search.resources.pages.size | plus: predictive_search.resources.articles.size
+          echo 'templates.search.results_pages_with_count' | t: count: count_pages | append: ', '
+        endif
+        if predictive_search.resources.products.size > 0
+          echo 'templates.search.results_products_with_count' | t: count: predictive_search.resources.products.size
+        endif
+      endif
+    %}
+  </span>
+{%- endif -%}

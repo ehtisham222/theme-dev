@@ -1,0 +1,310 @@
+/* Countdown Section Styles - Dawn Theme BEM */
+
+.countdown {
+  position: relative;
+  overflow: hidden;
+  z-index: 5;
+}
+.countdown{
+    background-size: 400% 400%;
+    animation: primaryGradient 5s ease infinite;
+    padding-inline: 40px;
+    --container-outer-margin: 0px;
+    width: 100%;
+    margin-inline-start: auto;
+    margin-inline-end: auto;
+    grid-column-gap: 1rem;
+    grid-row-gap: 1rem;
+    color: #fff;
+    justify-content: center;
+    align-items: center;
+    font-weight: 400;
+    display: flex;
+    max-height:100px;
+    height:48px;
+}
+
+.countdown--sticky {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.countdown--mobile-hidden {
+  display: none;
+}
+
+@media screen and (min-width: 750px) {
+  .countdown--mobile-hidden {
+    display: block;
+  }
+
+}
+
+.countdown__container {
+  display: flex;
+  align-items: center;
+  justify-content: var(--countdown-justify-content, space-between);
+  gap: 0rem;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+@media screen and (max-width: 749px) {
+  .countdown__container {
+    gap: 0;
+    padding: 0 1rem;
+  }
+  .countdown{
+    padding-inline:0px;
+  }
+}
+
+.countdown__content {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1;
+}
+
+@media screen and (max-width: 749px) {
+  .countdown__content {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.8rem;
+  }
+}
+
+.countdown__icon {
+  flex-shrink: 0;
+}
+
+.countdown__icon-image {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  object-fit: contain;
+}
+
+@media screen and (max-width: 749px) {
+  .countdown__icon-image {
+    width: 3rem;
+    height: 3rem;
+  }
+}
+
+.countdown__text {
+  flex: 1;
+}
+
+.countdown__heading {
+  font-weight: 500;
+  line-height: 1.3;
+  font-size:1.4rem;
+  color:var(--countdown-text-color);
+  letter-spacing:1.4px;
+}
+
+.countdown__subtext {
+  margin: 0;
+  font-size: 1.4rem;
+  opacity: 0.9;
+  line-height: 1.4;
+}
+
+@media screen and (max-width: 749px) {
+  .countdown__heading {
+        font-size: 1.2rem;
+        margin: 0;
+        padding: 0px 5px;
+        line-height: 1.5;
+  }
+  
+  .countdown__subtext {
+    font-size: 1.3rem;
+  }
+}
+
+.countdown__button {
+  flex-shrink: 0;
+}
+
+.countdown__cta {
+  padding: 0.8rem 1.6rem;
+  font-size: 1.4rem;
+  white-space: nowrap;
+}
+
+@media screen and (max-width: 749px) {
+  .countdown__cta {
+    padding: 0.7rem 1.4rem;
+    font-size: 1.3rem;
+  }
+}
+
+/* Timer Styles */
+.countdown__timer {
+  flex-shrink: 0;
+}
+
+.countdown__timer-display {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  background: var(--countdown-timer-background, rgba(255, 255, 255, 0.1));
+  border-radius: 0.8rem;
+  padding: 1rem 1.5rem;
+  color: var(--countdown-timer-text, currentColor);
+}
+
+@media screen and (max-width: 749px) {
+  .countdown__timer-display {
+    gap: 0;
+    padding: 0.8rem 1.2rem;
+    border-radius: 0.6rem;
+  }
+}
+
+.countdown__timer-item {
+    min-width: 3.5rem;
+    background-color: #fff;
+    border-radius: 2px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 2.8rem;
+    min-width: 1.75rem;
+    height: 2.8rem;
+    min-height: 1.75rem;
+    margin-left: 2px;
+    margin-right: 2px;
+    font-size: 12px;
+    line-height: 20px;
+    gap: 0.1rem;
+    display: flex;
+    padding: 3px !important;
+}
+
+@media screen and (max-width: 749px) {
+  .countdown__timer-item {
+    gap: 0.2rem;
+    text-align:center;
+    width: 2.8rem;
+    min-width: 1.7rem;
+    height: 2.8rem;
+  }
+}
+
+.countdown__timer-flip {
+    line-height: 1 !important;
+    letter-spacing: 0px;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+@media screen and (max-width: 749px) {
+  .countdown__timer-flip {
+    font-size: 1.2rem;
+    min-width: 3rem;
+    font-weight:600;
+  }
+}
+
+.countdown__timer-label {
+  letter-spacing: 0;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    line-height: 1;
+    font-weight: 600;
+}
+
+@media screen and (max-width: 749px) {
+  .countdown__timer-label {
+    font-size: .7rem;
+    font-weight:600;
+  }
+}
+
+.countdown__timer-separator {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0 0.2rem;
+  color:#fff;
+
+}
+
+@media screen and (max-width: 749px) {
+  .countdown__timer-separator {
+    font-size: 1.6rem;
+    margin: 0 0.1rem;
+  }
+}
+
+/* Timer animation states */
+.countdown__timer-flip {
+  transition: transform 0.3s ease;
+}
+
+.countdown__timer-flip.flipping {
+  transform: rotateX(90deg);
+}
+
+/* Days visibility controls */
+.countdown__timer-item--days,
+.countdown__timer-separator--days {
+  display: none;
+}
+
+.countdown__timer-item--days.visible,
+.countdown__timer-separator--days.visible {
+  display: flex;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .countdown__timer-display {
+    border: 0.1rem solid currentColor;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .countdown__timer-flip {
+    transition: none;
+  }
+  
+  .countdown__timer-flip.flipping {
+    transform: none;
+  }
+}
+
+/* Dark theme adjustments */
+@media (prefers-color-scheme: dark) {
+  .countdown {
+    --countdown-timer-background: rgba(255, 255, 255, 0.15);
+  }
+}
+
+/* Focus styles for accessibility */
+.countdown__cta:focus-visible {
+  outline: 0.2rem solid rgba(255, 255, 255, 0.8);
+  outline-offset: 0.2rem;
+}
+
+/* Print styles */
+@media print {
+  .countdown {
+    display: none;
+  }
+}
+
+.countdown__text-link{
+  text-decoration:none;
+  outline:0;
+  border:0;
+ cursor: pointer;
+}
+.countdown__heading-link {
+  text-decoration: none;
+}

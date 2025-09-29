@@ -1,0 +1,87 @@
+{%- comment -%}
+Price facet with dual range slider (like Prestige theme)
+{%- endcomment -%}
+
+{%- assign min_value = filter.min_value.value | default: 0.0 | divided_by: 100.0 -%}
+{%- assign max_value = filter.max_value.value | default: filter.range_max | divided_by: 100.0 -%}
+{%- assign range_max = filter.range_max | divided_by: 100.0 | ceil -%}
+{%- assign step_value = max_value | minus: min_value | divided_by: 100.0 | ceil | at_least: 1 -%}
+{%- assign lower_bound_progress = min_value | divided_by: range_max | times: 100.0 -%}
+{%- assign higher_bound_progress = max_value | divided_by: range_max | times: 100.0 -%}
+{{ 'price-facet.css' | asset_url | stylesheet_tag }}
+
+
+<price-range class="price-range">
+  <!-- Range Slider (Visual) -->
+  <div class="range-group" style="--range-min: {{ lower_bound_progress }}%; --range-max: {{ higher_bound_progress }}%">
+    <input 
+      type="range" 
+      aria-label="{{ 'collection.faceting.price_filter_from' | t | default: 'Price from' }}" 
+      class="range range--min" 
+      min="0" 
+      max="{{ range_max | ceil }}" 
+      step="{{ step_value }}" 
+      value="{{ min_value | ceil }}"
+    >
+    <input 
+      type="range" 
+      aria-label="{{ 'collection.faceting.price_filter_to' | t | default: 'Price to' }}" 
+      class="range range--max" 
+      min="0" 
+      max="{{ range_max | ceil }}" 
+      step="{{ step_value }}" 
+      value="{{ max_value | ceil }}"
+    >
+  </div>
+
+  <!-- Price Input Fields -->
+  <div class="price-facet__input-group">
+    <div class="field price-input-wrapper">
+      <span class="currency-symbol">{{ cart.currency.symbol }}</span>
+      <input
+        class="field__input"
+        name="{{ filter.min_value.param_name }}"
+        id="{{ id_prefix }}{{ filter.label | escape }}-GTE"
+        {%- if filter.min_value.value -%}
+          value="{{ filter.min_value.value | money_without_currency }}"
+        {%- else -%}
+          value="0"
+        {%- endif -%}
+        type="text"
+        inputmode="decimal"
+        placeholder="0"
+        data-pattern="\d| |,|\."
+        data-min="0"
+        data-max="{{ filter.range_max | money_without_currency }}"
+      >
+      <label class="field__label" for="{{ id_prefix }}{{ filter.label | escape }}-GTE">
+        {{- 'products.facets.from' | t -}}
+      </label>
+    </div>
+
+    <span class="to-separator">to</span>
+
+    <div class="field price-input-wrapper">
+      <span class="currency-symbol">{{ cart.currency.symbol }}</span>
+      <input
+        class="field__input"
+        name="{{ filter.max_value.param_name }}"
+        id="{{ id_prefix }}{{ filter.label | escape }}-LTE"
+        {%- if filter.max_value.value -%}
+          value="{{ filter.max_value.value | money_without_currency }}"
+        {%- else -%}
+          value="{{ filter.range_max | money_without_currency }}"
+        {%- endif -%}
+        type="text"
+        inputmode="decimal"
+        placeholder="{{ filter.range_max | money_without_currency }}"
+        data-pattern="\d| |,|\."
+        data-min="0"
+        data-max="{{ filter.range_max | money_without_currency }}"
+      >
+      <label class="field__label" for="{{ id_prefix }}{{ filter.label | escape }}-LTE">
+        {{- 'products.facets.to' | t -}}
+      </label>
+    </div>
+  </div>
+</price-range>

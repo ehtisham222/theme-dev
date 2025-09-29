@@ -1,0 +1,228 @@
+.card__information,
+.card-information {
+    text-align: center;
+}
+
+.grid__item .underline-links-hover:hover a {
+    text-decoration: none;
+}
+
+.grid__item .price .price-item {
+    font-weight: 500;
+    font-size: 12px;
+    margin: 0 .3rem 0 0;
+}
+
+.product-card-wrapper .badge {
+    line-height: 11.784px;
+    padding: 0.6rem 1.2rem;
+    font-size: 8.66px;
+    font-weight:600;
+    text-transform: uppercase;
+    border: 1px solid #282828;
+    display: flex;
+    align-items: center;
+    line-height: normal;
+}
+
+.card__badge.top.left.badge--with_soldout,
+.card__badge.top.left.badge--with_new {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.product-card-wrapper .badge.badge--new {
+    background: linear-gradient(135deg, #054b48 0%, #054b48 100%);
+    color: #fff;
+    width: fit-content;
+    border:none;
+    padding:0.6rem 1.3rem;
+}
+
+
+.badge.sold_out--badge{
+    background: #efefef;
+    border: none;
+    line-height: normal;
+    color: #000000a6;
+}
+.featured__collection .slider-button {
+    /* position: absolute;
+        top: 50%;
+        transform: translateY(-50%); */
+    transition: opacity 0.15s ease-in-out, transform 0.15s ease-in-out, visibility 0.15s ease-in-out;
+}
+
+.featured__collection .swiper-button-prev {
+    left: 32px;
+}
+
+.featured__collection .swiper-button-next {
+    right: 32px;
+}
+
+.featured__collection .slider-button {
+    background-color: #fff;
+    border-radius: 999px;
+    box-shadow: 0 0.125rem 0.625rem rgb(0, 0, 0, 0.15);
+}
+
+.featured__collection .swiper-button-next,
+.featured__collection .swiper-button-prev {
+    display: none;
+}
+
+.featured__collection .slider-component-desktop:hover .swiper-button-next,
+.featured__collection .slider-component-desktop:hover .swiper-button-prev {
+    display: inline-flex;
+}
+
+.featured__collection .swiper-button-next.slider-button[aria-disabled="true"],
+.featured__collection .swiper-button-prev.slider-button[aria-disabled="true"] {
+    display: none;
+}
+
+.featured__collection .swiper-button-next:hover .svg-wrapper {
+    animation: slide-out-in 0.4s ease-in-out forwards;
+}
+
+.featured__collection .swiper-button-prev:hover .svg-wrapper {
+    animation: slide-left-in-out 0.4s ease-in-out forwards;
+}
+
+.featured__collection .slider-button::after {
+    content: unset;
+}
+
+.featured__collection .swiper div:empty {
+    display: block;
+}
+
+.featured__collection .slider-button.swiper-button-next .icon.icon-caret {
+    rotate: -90deg;
+}
+
+.featured__collection .slider-button.swiper-button-prev .icon.icon-caret {
+    rotate: 90deg;
+}
+
+@keyframes slide-out-in {
+    0% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    40% {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+
+    60% {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+
+    100% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slide-left-in-out {
+    0% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    40% {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+
+    60% {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+
+    100% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+@media screen and (max-width:767px){
+  .featured__collection .swiper-button-next,
+  .featured__collection .swiper-button-prev{
+    display: none !important;
+  }
+}
+
+/* Fix text truncation by constraining parent containers first */
+@media screen and (max-width: 767px) {
+  
+  /* Constrain the main card wrapper */
+  .template--collection .product-card-wrapper {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  
+  /* Constrain the card content area */
+  .template--collection .card__content {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  
+  /* Constrain the information wrapper */
+  .template--collection .card__information {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  
+  /* Now apply text truncation to the heading */
+  .template--collection .card__heading {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  
+  /* Apply to the link inside heading */
+  .template--collection .card__heading a,
+  .template--collection .card__heading .full-unstyled-link {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    box-sizing: border-box;
+  }
+}
+
+/* Alternative approach using flexbox if above doesn't work */
+@media screen and (max-width: 767px) {
+  .template--collection .card__information {
+    display: flex;
+    flex-direction: column;
+    min-width: 0; /* Important for flex items */
+  }
+  
+  .template--collection .card__heading {
+    min-width: 0; /* Allows shrinking in flex */
+    flex-shrink: 1;
+  }
+  
+  .template--collection .card__heading a {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}

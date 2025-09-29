@@ -1,0 +1,263 @@
+{{ 'component-article-card.css' | asset_url | stylesheet_tag }}
+{{ 'section-blog-navigation.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+{%- endstyle -%}
+
+{%- assign current_article = article -%}
+{%- assign blog_articles = blog.articles -%}
+{%- assign prev_article = null -%}
+{%- assign next_article = null -%}
+{%- assign found_current = false -%}
+{%- assign prev_temp = null -%}
+
+{%- comment -%} Find previous and next articles {%- endcomment -%}
+{%- for blog_article in blog_articles -%}
+  {%- if found_current == true -%}
+    {%- assign next_article = blog_article -%}
+    {%- break -%}
+  {%- endif -%}
+  
+  {%- if blog_article.id == current_article.id -%}
+    {%- assign found_current = true -%}
+    {%- assign prev_article = prev_temp -%}
+  {%- else -%}
+    {%- assign prev_temp = blog_article -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- comment -%} Only render section if there are prev/next articles {%- endcomment -%}
+{%- if prev_article or next_article -%}
+<div class="color-{{ section.settings.color_scheme }}">
+  <div class="{% if section.settings.container_small %}container-sm{% endif %} page-width section-{{ section.id }}-padding"
+    style="
+    --grid-desktop-horizontal-spacing:{{ section.settings.grid_horizontal_spacing }}px;
+    --grid-mobile-vertical-spacing:{{ section.settings.grid_vertical_spacing_mobile }}px;">
+    
+    {%- if section.settings.show_section_title -%}
+      <h2 class="title--secondary{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
+        {{ section.settings.section_title | default: 'More Articles' }}
+      </h2>
+    {%- endif -%}
+
+    <nav class="blog-navigation{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}" 
+         aria-label="Blog post navigation">
+      
+      {%- if prev_article -%}
+        <div class="blog-navigation__item blog-navigation__item--prev">
+          <div class="blog-navigation__direction hidden">
+            {%- if section.settings.prev_text != blank -%}
+              {{ section.settings.prev_text }}
+            {%- else -%}
+              Previous Article
+            {%- endif -%}
+          </div>
+          {%- render 'article-card',
+            article: prev_article,
+            media_height: section.settings.image_height,
+            media_aspect_ratio: prev_article.image.aspect_ratio,
+            show_image: section.settings.show_image,
+            show_date: section.settings.show_date,
+            show_author: section.settings.show_author,
+            show_excerpt: section.settings.show_excerpt,
+            button_styled: section.settings.button_styled,
+            short_title: section.settings.short_title
+          -%}
+        </div>
+      {%- endif -%}
+
+      {%- if next_article -%}
+        <div class="blog-navigation__item blog-navigation__item--next">
+          <div class="blog-navigation__direction hidden">
+            {%- if section.settings.next_text != blank -%}
+              {{ section.settings.next_text }}
+            {%- else -%}
+              Next Article
+            {%- endif -%}
+          </div>
+          {%- render 'article-card',
+            article: next_article,
+            media_height: section.settings.image_height,
+            media_aspect_ratio: next_article.image.aspect_ratio,
+            show_image: section.settings.show_image,
+            show_date: section.settings.show_date,
+            show_author: section.settings.show_author,
+            show_excerpt: section.settings.show_excerpt,
+            button_styled: section.settings.button_styled,
+            short_title: section.settings.short_title
+          -%}
+        </div>
+      {%- endif -%}
+
+    </nav>
+  </div>
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Blog Navigation",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "container_small",
+      "label": "Container Small",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_section_title",
+      "label": "Show Section Title",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "section_title",
+      "label": "Section Title",
+      "default": "More Articles"
+    },
+    {
+      "type": "text",
+      "id": "prev_text",
+      "label": "Previous Article Text",
+      "default": "Previous Article"
+    },
+    {
+      "type": "text",
+      "id": "next_text",
+      "label": "Next Article Text", 
+      "default": "Next Article"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "default": true,
+      "label": "Show Article Image"
+    },
+    {
+      "type": "select",
+      "id": "image_height",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "Adapt to image"
+        },
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        }
+      ],
+      "default": "medium",
+      "label": "Image height"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show Publication Date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show Author",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "Show Article Excerpt",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "button_styled",
+      "label": "Styled Button",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "short_title",
+      "label": "Shorten Long Titles",
+      "default": false,
+      "info": "Truncates titles longer than 50 characters"
+    },
+    {
+      "type": "range",
+      "id": "grid_horizontal_spacing",
+      "min": 20,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Horizontal Spacing",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "grid_vertical_spacing_mobile",
+      "min": 8,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "label": "Mobile Vertical Spacing",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Section Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top Padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom Padding",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+        "name": "Blog Navigation"
+    }
+  ]
+}
+{% endschema %}

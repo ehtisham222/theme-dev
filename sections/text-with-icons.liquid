@@ -1,0 +1,619 @@
+{{ 'text-with-icons.css' |  asset_url |  stylesheet_tag }}
+{%  if template == 'index' %}
+    {% style %}
+        @media screen and (max-width:480px){
+            .text-with__icons.container .item {
+                max-width: 155px;
+                margin: auto;
+            }
+        }
+    {% endstyle %}
+{% endif %}
+{%- if section.blocks.size > 0 -%}
+    <div class="text-with__icons container {{ section.settings.layout_style }} {% if section.settings.layout_style == 'vertical' %}text-with_icons-vertical{% endif %}">
+      <div class="page-width {% if section.settings.show_stack == true %} stack_row {% endif %}">
+        <div class="wrapper">
+            <div class="image-with__text">
+                {% if section.settings.title != blank %}
+                    <h2 class="heading">{{ section.settings.title }}</h2>
+                {% endif %}
+                {% if section.settings.content != blank %}
+                    <div class="sub__heading">
+                        {{ section.settings.content }}
+                    </div>
+                {% endif %}
+                {%  if section.settings.stack_on_mobile == true %}
+                    <div class="icons mobile">
+                        {% for block in section.blocks %}
+                            {% case block.type %}
+                                {% when 'item' %}
+                                    <div class="item {% if section.settings.image_large %}item-with_large_image{% endif %}" style="--mobile-max-width:{{ block.settings.mobile_icon_width }}px;">
+                              {% if block.settings.custom_icon != blank %}
+                                {% if section.settings.image_large %}
+                                  <div class="image-wrapper image--large-wrapper">
+                                    <img src="{{ block.settings.custom_icon | img_url : 'master' }}" class="constrained-image">
+                                    
+                                    </div>
+                                  {% else %}
+                                    {%- capture sizes -%}{{ block.settings.icon_width }}px{%- endcapture -%}
+                                    {%- capture widths -%}{{ block.settings.icon_width }}, {{ block.settings.icon_width | times: 2 | at_most: block.settings.icon_width }}{%- endcapture -%}
+                                    {%- capture style -%}width: {{ block.settings.mobile_icon_width }}px; height: {{ block.settings.mobile_icon_width }}px; --image-max-width: {{ block.settings.icon_width }}px{%- endcapture -%}
+                                    <div class="image-wrapper">
+                                    {{- block.settings.custom_icon | image_url: width: block.settings.icon_width | image_tag: loading: 'lazy', sizes: sizes, widths: widths, class: 'constrained-image' -}}
+                                    </div>
+                                      {% endif %}
+                                {% else %}
+                                        {%- render 'icon' with block.settings.icon, width: block.settings.mobile_icon_width, class: 'sm:hidden' -%}
+                                        {%- render 'icon' with block.settings.icon, width: block.settings.icon_width, class: 'hidden sm:block' -%}
+                                {% endif %}
+                                        <div class="icons__title">
+                                            <p>
+                                                {{ block.settings.title }}
+                                            </p>
+                                        </div>
+                                      {% if block.settings.content != blank %}
+                                        <div class="icons__content">
+                                           
+                                                {{ block.settings.content }}
+                                           
+                                        </div>
+                                      {% endif %}
+                                    </div>
+                            {% endcase %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% if section.settings.button_text != blank %}
+                    <a class="text__button prestige-btn-black prestige-btn" href="{{ section.settings.button_link }}">
+                        {{ section.settings.button_text }}
+                    </a>
+                {% endif %}
+            </div>
+            <div class="icons desktop">
+                {% for block in section.blocks %}
+                    {% case block.type %}
+                        {% when 'item' %}
+                            <div class="item {% if section.settings.image_large %}item-with_large_image{% endif %}" style="--mobile-max-width:{{ block.settings.mobile_icon_width }}px;">
+                                {% if block.settings.custom_icon != blank %}
+                                  {% if section.settings.image_large %}
+                                  <div class="image-wrapper image--large-wrapper">
+                                    <img src="{{ block.settings.custom_icon | img_url : 'master' }}" class="constrained-image">
+                                    
+                                    </div>
+                                  {% else %}
+                                    {%- capture sizes -%}{{ block.settings.icon_width }}px{%- endcapture -%}
+                                    {%- capture widths -%}{{ block.settings.icon_width }}, {{ block.settings.icon_width | times: 2 | at_most: block.settings.icon_width }}{%- endcapture -%}
+                                    {%- capture style -%}width: {{ block.settings.mobile_icon_width }}px; height: {{ block.settings.mobile_icon_width }}px; --image-max-width: {{ block.settings.icon_width }}px{%- endcapture -%}
+                                    <div class="image-wrapper">
+                                    {{- block.settings.custom_icon | image_url: width: block.settings.icon_width | image_tag: loading: 'lazy', sizes: sizes, widths: widths, class: 'constrained-image' -}}
+                                    </div>
+                                    {% endif %}
+                                {% else %}
+                                    {%- render 'icon' with block.settings.icon, width: block.settings.sizes, class: 'sm:hidden' -%}
+                                    {%- render 'icon' with block.settings.icon, width: block.settings.mobile_icon_width, class: 'hidden sm:block' -%}
+                                {% endif %}
+                                <div class="icons__title">
+                                    <p>
+                                        {{ block.settings.title }}
+                                    </p>
+                                </div>
+                              {% if block.settings.content != blank %}
+                                <div class="icons__content">
+                                    
+                                        {{ block.settings.content }}
+                                    
+                                </div>
+                                {% endif %}
+                            </div>
+                    {% endcase %}
+                {% endfor %}
+            </div>
+        </div>
+      </div>
+    </div>
+{%- endif -%}
+{% schema %}
+{
+    "name": "t:sections.text_with_icons.name",
+    "class": "shopify-section--text-with-icons",
+    "tag": "section",
+    "max_blocks": 5,
+    "settings": [
+        {
+          "type":"select",
+          "id":"layout_style",
+          "label":"Layout Style",
+          "default":"horizontal",
+          "options":[
+            {"label":"Horizontal","value":"horizontal"},
+            {"label":"Vertical","value":"vertical"}
+          ]
+        },
+        {
+            "type": "checkbox",
+            "id": "separate_section_with_border",
+            "label": "t:settings_schema.global.settings.section.separate_section_with_border",
+            "default": true
+        },
+        {
+          "type":"checkbox",
+          "id":"image_large",
+          "label":"Make Image/Icon Large",
+          "default":false
+        },
+        {
+            "type": "checkbox",
+            "id": "testimonial_area",
+            "label": "Enable Testimonial",
+            "default": false
+        },
+        {
+            "type": "inline_richtext",
+            "id": "subheading",
+            "label": "t:settings_schema.global.settings.text.subheading",
+            "default": "Heading"
+        },
+        {
+            "type": "checkbox",
+            "id":"show_stack",
+            "label":"t:settings_schema.global.settings.text.show_stack",
+            "info": "t:settings_schema.global.settings.text.show_stack_info",
+            "default":false
+        },
+        {
+            "type": "inline_richtext",
+            "id": "title",
+            "label": "t:settings_schema.global.settings.text.heading",
+            "default": "Special offer"
+        },
+        {
+            "type": "richtext",
+            "id": "content",
+            "label": "t:settings_schema.global.settings.text.content",
+            "default": "<p>Share something about your limited offer or temporary promotion.</p>"
+        },
+        {
+            "type": "url",
+            "id": "button_link",
+            "label": "t:settings_schema.global.settings.text.button_link"
+        },
+        {
+            "type": "text",
+            "id": "button_text",
+            "label": "t:settings_schema.global.settings.text.button_text"
+        },
+        {
+            "type": "select",
+            "id": "heading_tag",
+            "label": "t:settings_schema.global.settings.text.style.label",
+            "options": [
+                {
+                    "value": "h1",
+                    "label": "t:settings_schema.global.settings.text.style.options.h1.label"
+                },
+                {
+                    "value": "h2",
+                    "label": "t:settings_schema.global.settings.text.style.options.h2.label"
+                },
+                {
+                    "value": "h3",
+                    "label": "t:settings_schema.global.settings.text.style.options.h3.label"
+                },
+                {
+                    "value": "h4",
+                    "label": "t:settings_schema.global.settings.text.style.options.h4.label"
+                },
+                {
+                    "value": "h5",
+                    "label": "t:settings_schema.global.settings.text.style.options.h5.label"
+                },
+                {
+                    "value": "h6",
+                    "label": "t:settings_schema.global.settings.text.style.options.h6.label"
+                }
+            ],
+            "default": "h1"
+        },
+        {
+            "type": "checkbox",
+            "id": "stack_on_mobile",
+            "label": "t:sections.text_with_icons.stack_on_mobile.label",
+            "default": false
+        },
+        {
+            "type": "color",
+            "id": "icon_color",
+            "label": "t:sections.text_with_icons.icon_color.label"
+        },
+        {
+            "type": "color",
+            "id": "text_color",
+            "label": "t:sections.text_with_icons.text_color.label"
+        },
+        {
+            "type": "select",
+            "id": "text_alignment",
+            "label": "t:sections.text_with_icons.text_alignment.label",
+            "options": [
+                {
+                    "value": "start",
+                    "label": "t:sections.text_with_icons.text_alignment.options.left.label"
+                },
+                {
+                    "value": "center",
+                    "label": "t:sections.text_with_icons.text_alignment.options.center.label"
+                },
+                {
+                    "value": "end",
+                    "label": "t:sections.text_with_icons.text_alignment.options.right.label"
+                }
+            ],
+            "default": "center"
+        }
+    ],
+    "blocks": [
+        {
+            "type": "item",
+            "name": "t:sections.text_with_icons.blocks.item.name",
+            "settings": [
+                {
+                    "type": "select",
+                    "id": "icon",
+                    "label": "t:settings_schema.global.icons.icon",
+                    "options": [
+                        {
+                            "value": "picto-award-gift",
+                            "label": "t:settings_schema.global.icons.award_gift",
+                            "group": "t:settings_schema.global.icons.shop_category"
+                        },
+                        {
+                            "value": "picto-bag-handle",
+                            "label": "t:settings_schema.global.icons.bag_handle",
+                            "group": "t:settings_schema.global.icons.shop_category"
+                        },
+                        {
+                            "value": "picto-building",
+                            "label": "t:settings_schema.global.icons.building",
+                            "group": "t:settings_schema.global.icons.shop_category"
+                        },
+                        {
+                            "value": "picto-coupon",
+                            "label": "t:settings_schema.global.icons.coupon",
+                            "group": "t:settings_schema.global.icons.shop_category"
+                        },
+                        {
+                            "value": "picto-gift",
+                            "label": "t:settings_schema.global.icons.gift",
+                            "group": "t:settings_schema.global.icons.shop_category"
+                        },
+                        {
+                            "value": "picto-info",
+                            "label": "t:settings_schema.global.icons.info",
+                            "group": "t:settings_schema.global.icons.shop_category"
+                        },
+                        {
+                            "value": "picto-love",
+                            "label": "t:settings_schema.global.icons.love",
+                            "group": "t:settings_schema.global.icons.shop_category"
+                        },
+                        {
+                            "value": "picto-percent",
+                            "label": "t:settings_schema.global.icons.percent",
+                            "group": "t:settings_schema.global.icons.shop_category"
+                        },
+                        {
+                            "value": "picto-star",
+                            "label": "t:settings_schema.global.icons.star",
+                            "group": "t:settings_schema.global.icons.shop_category"
+                        },
+                        {
+                            "value": "picto-box",
+                            "label": "t:settings_schema.global.icons.box",
+                            "group": "t:settings_schema.global.icons.shipping_category"
+                        },
+                        {
+                            "value": "picto-delivery-truck",
+                            "label": "t:settings_schema.global.icons.delivery_truck",
+                            "group": "t:settings_schema.global.icons.shipping_category"
+                        },
+                        {
+                            "value": "picto-pin",
+                            "label": "t:settings_schema.global.icons.pin",
+                            "group": "t:settings_schema.global.icons.shipping_category"
+                        },
+                        {
+                            "value": "picto-plane",
+                            "label": "t:settings_schema.global.icons.plane",
+                            "group": "t:settings_schema.global.icons.shipping_category"
+                        },
+                        {
+                            "value": "picto-return",
+                            "label": "t:settings_schema.global.icons.return",
+                            "group": "t:settings_schema.global.icons.shipping_category"
+                        },
+                        {
+                            "value": "picto-credit-card",
+                            "label": "t:settings_schema.global.icons.credit_card",
+                            "group": "t:settings_schema.global.icons.payment_and_security_category"
+                        },
+                        {
+                            "value": "picto-lock",
+                            "label": "t:settings_schema.global.icons.lock",
+                            "group": "t:settings_schema.global.icons.payment_and_security_category"
+                        },
+                        {
+                            "value": "picto-money",
+                            "label": "t:settings_schema.global.icons.money",
+                            "group": "t:settings_schema.global.icons.payment_and_security_category"
+                        },
+                        {
+                            "value": "picto-secure-profile",
+                            "label": "t:settings_schema.global.icons.secure_profile",
+                            "group": "t:settings_schema.global.icons.payment_and_security_category"
+                        },
+                        {
+                            "value": "picto-shield",
+                            "label": "t:settings_schema.global.icons.shield",
+                            "group": "t:settings_schema.global.icons.payment_and_security_category"
+                        },
+                        {
+                            "value": "picto-earth",
+                            "label": "t:settings_schema.global.icons.earth",
+                            "group": "t:settings_schema.global.icons.ecology_category"
+                        },
+                        {
+                            "value": "picto-leaf",
+                            "label": "t:settings_schema.global.icons.leaf",
+                            "group": "t:settings_schema.global.icons.ecology_category"
+                        },
+                        {
+                            "value": "picto-recycle",
+                            "label": "t:settings_schema.global.icons.recycle",
+                            "group": "t:settings_schema.global.icons.ecology_category"
+                        },
+                        {
+                            "value": "picto-tree",
+                            "label": "t:settings_schema.global.icons.tree",
+                            "group": "t:settings_schema.global.icons.ecology_category"
+                        },
+                        {
+                            "value": "picto-at-sign",
+                            "label": "t:settings_schema.global.icons.at_sign",
+                            "group": "t:settings_schema.global.icons.tech_category"
+                        },
+                        {
+                            "value": "picto-bluetooth",
+                            "label": "t:settings_schema.global.icons.bluetooth",
+                            "group": "t:settings_schema.global.icons.tech_category"
+                        },
+                        {
+                            "value": "picto-camera",
+                            "label": "t:settings_schema.global.icons.camera",
+                            "group": "t:settings_schema.global.icons.tech_category"
+                        },
+                        {
+                            "value": "picto-printer",
+                            "label": "t:settings_schema.global.icons.printer",
+                            "group": "t:settings_schema.global.icons.tech_category"
+                        },
+                        {
+                            "value": "picto-smart-watch",
+                            "label": "t:settings_schema.global.icons.smart_watch",
+                            "group": "t:settings_schema.global.icons.tech_category"
+                        },
+                        {
+                            "value": "picto-wifi",
+                            "label": "t:settings_schema.global.icons.wifi",
+                            "group": "t:settings_schema.global.icons.tech_category"
+                        },
+                        {
+                            "value": "picto-avatar",
+                            "label": "t:settings_schema.global.icons.avatar",
+                            "group": "t:settings_schema.global.icons.communication_category"
+                        },
+                        {
+                            "value": "picto-chat",
+                            "label": "t:settings_schema.global.icons.chat",
+                            "group": "t:settings_schema.global.icons.communication_category"
+                        },
+                        {
+                            "value": "picto-calendar",
+                            "label": "t:settings_schema.global.icons.calendar",
+                            "group": "t:settings_schema.global.icons.communication_category"
+                        },
+                        {
+                            "value": "picto-comment",
+                            "label": "t:settings_schema.global.icons.comment",
+                            "group": "t:settings_schema.global.icons.communication_category"
+                        },
+                        {
+                            "value": "picto-customer-support",
+                            "label": "t:settings_schema.global.icons.customer_support",
+                            "group": "t:settings_schema.global.icons.communication_category"
+                        },
+                        {
+                            "value": "picto-happy-face",
+                            "label": "t:settings_schema.global.icons.happy_face",
+                            "group": "t:settings_schema.global.icons.communication_category"
+                        },
+                        {
+                            "value": "picto-mailbox",
+                            "label": "t:settings_schema.global.icons.mailbox",
+                            "group": "t:settings_schema.global.icons.communication_category"
+                        },
+                        {
+                            "value": "picto-mobile-phone",
+                            "label": "t:settings_schema.global.icons.mobile_phone",
+                            "group": "t:settings_schema.global.icons.communication_category"
+                        },
+                        {
+                            "value": "picto-operator",
+                            "label": "t:settings_schema.global.icons.operator",
+                            "group": "t:settings_schema.global.icons.communication_category"
+                        },
+                        {
+                            "value": "picto-phone",
+                            "label": "t:settings_schema.global.icons.phone",
+                            "group": "t:settings_schema.global.icons.communication_category"
+                        },
+                        {
+                            "value": "picto-send",
+                            "label": "t:settings_schema.global.icons.send",
+                            "group": "t:settings_schema.global.icons.communication_category"
+                        },
+                        {
+                            "value": "picto-user",
+                            "label": "t:settings_schema.global.icons.user",
+                            "group": "t:settings_schema.global.icons.communication_category"
+                        },
+                        {
+                            "value": "picto-burger",
+                            "label": "t:settings_schema.global.icons.burger",
+                            "group": "t:settings_schema.global.icons.food_category"
+                        },
+                        {
+                            "value": "picto-beer",
+                            "label": "t:settings_schema.global.icons.beer",
+                            "group": "t:settings_schema.global.icons.food_category"
+                        },
+                        {
+                            "value": "picto-coffee",
+                            "label": "t:settings_schema.global.icons.coffee",
+                            "group": "t:settings_schema.global.icons.food_category"
+                        },
+                        {
+                            "value": "picto-pizza",
+                            "label": "t:settings_schema.global.icons.pizza",
+                            "group": "t:settings_schema.global.icons.food_category"
+                        },
+                        {
+                            "value": "picto-bottle",
+                            "label": "t:settings_schema.global.icons.bottle",
+                            "group": "t:settings_schema.global.icons.food_category"
+                        },
+                        {
+                            "value": "picto-document",
+                            "label": "t:settings_schema.global.icons.document",
+                            "group": "t:settings_schema.global.icons.other_category"
+                        },
+                        {
+                            "value": "picto-error",
+                            "label": "t:settings_schema.global.icons.error",
+                            "group": "t:settings_schema.global.icons.other_category"
+                        },
+                        {
+                            "value": "picto-file",
+                            "label": "t:settings_schema.global.icons.file",
+                            "group": "t:settings_schema.global.icons.other_category"
+                        },
+                        {
+                            "value": "picto-jewelry",
+                            "label": "t:settings_schema.global.icons.jewelry",
+                            "group": "t:settings_schema.global.icons.other_category"
+                        },
+                        {
+                            "value": "picto-mask",
+                            "label": "t:settings_schema.global.icons.mask",
+                            "group": "t:settings_schema.global.icons.other_category"
+                        },
+                        {
+                            "value": "picto-music",
+                            "label": "t:settings_schema.global.icons.music",
+                            "group": "t:settings_schema.global.icons.other_category"
+                        },
+                        {
+                            "value": "picto-not-allowed",
+                            "label": "t:settings_schema.global.icons.not_allowed",
+                            "group": "t:settings_schema.global.icons.other_category"
+                        },
+                        {
+                            "value": "picto-target",
+                            "label": "t:settings_schema.global.icons.target",
+                            "group": "t:settings_schema.global.icons.other_category"
+                        },
+                        {
+                            "value": "picto-timer",
+                            "label": "t:settings_schema.global.icons.timer",
+                            "group": "t:settings_schema.global.icons.other_category"
+                        },
+                        {
+                            "value": "picto-success",
+                            "label": "t:settings_schema.global.icons.success",
+                            "group": "t:settings_schema.global.icons.other_category"
+                        }
+                    ]
+                },
+                {
+                    "type": "image_picker",
+                    "id": "custom_icon",
+                    "label": "t:settings_schema.global.icons.custom_icon",
+                    "info": "t:settings_schema.global.icons.custom_icon_info"
+                },
+                {
+                    "type": "range",
+                    "id": "icon_width",
+                    "min": 16,
+                    "max": 64,
+                    "step": 4,
+                    "unit": "px",
+                    "label": "t:settings_schema.global.icons.icon_width",
+                    "default": 24
+                },
+                {
+                    "type": "range",
+                    "id": "mobile_icon_width",
+                    "min": 8,
+                    "max": 64,
+                    "step": 4,
+                    "unit": "px",
+                    "label": "t:settings_schema.global.icons.mobile_icon_width",
+                    "default": 24
+                },
+                {
+                    "type": "inline_richtext",
+                    "id": "title",
+                    "label": "t:settings_schema.global.settings.text.heading",
+                    "default": "Heading"
+                },
+                {
+                    "type": "richtext",
+                    "id": "content",
+                    "label": "t:settings_schema.global.settings.text.content",
+                    "default": "<p>Short content about your store</p>"
+                }
+            ]
+        }
+    ],
+    "presets": [
+        {
+            "name": "t:sections.text_with_icons.presets.text_with_icons.name",
+            "blocks": [
+            {
+                "type": "item",
+                "settings": {
+                "icon": "picto-delivery-truck",
+                "title": "Free shipping",
+                "content": "<p>Free worldwide shipping and returns - customs and duties taxes included</p>"
+                }
+            },
+            {
+                "type": "item",
+                "settings": {
+                "icon": "picto-customer-support",
+                "title": "Customer service",
+                "content": "<p>We are available from monday to friday to answer your questions.</p>"
+                }
+            },
+            {
+                "type": "item",
+                "settings": {
+                "icon": "picto-shield",
+                "title": "Secure payment",
+                "content": "<p>Your payment information is processed securely.</p>"
+                }
+            }
+            ]
+        }
+    ]
+}
+{% endschema %}

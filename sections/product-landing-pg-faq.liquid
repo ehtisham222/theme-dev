@@ -1,0 +1,270 @@
+{{ 'landing-page-faq.css' | asset_url | stylesheet_tag }}
+
+<div class="cst-1500-conatiner page-width">
+  <div class="Nobl-lp-faq-wrapper" style="background-color: {{ section.settings.background_color }}; padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px 0;">
+    
+    {% if section.settings.main_heading != blank %}
+      <div class="Nobl-lp-faq-header">
+        <h2 class="Nobl-lp-faq-main-heading" style="color: {{ section.settings.heading_color }};">
+          {{ section.settings.main_heading }}
+        </h2>
+        {% if section.settings.main_subheading != blank %}
+          <p class="Nobl-lp-faq-main-subheading" style="color: {{ section.settings.subheading_color }};">
+            {{ section.settings.main_subheading }}
+          </p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="Nobl-lp-faq-grid">
+      <div class="Nobl-lp-faq-column Nobl-lp-faq-left">
+        {% for block in section.blocks limit: 3 %}
+          <div class="Nobl-lp-faq-item" {{ block.shopify_attributes }}>
+            <button class="Nobl-lp-faq-question" 
+                    onclick="toggleFAQ(this)"
+                    style="color: {{ section.settings.question_color }};">
+              <span class="Nobl-lp-faq-question-text">{{ block.settings.question }}</span>
+              <span class="Nobl-lp-faq-icon">+</span>
+            </button>
+            <div class="Nobl-lp-faq-answer">
+              <div class="Nobl-lp-faq-answer-content" style="color: {{ section.settings.answer_color }};">
+                {{ block.settings.answer }}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      
+      <div class="Nobl-lp-faq-column Nobl-lp-faq-right">
+        {% for block in section.blocks offset: 3 limit: 3 %}
+          <div class="Nobl-lp-faq-item" {{ block.shopify_attributes }}>
+            <button class="Nobl-lp-faq-question" 
+                    onclick="toggleFAQ(this)"
+                    style="color: {{ section.settings.question_color }};">
+              <span class="Nobl-lp-faq-question-text">{{ block.settings.question }}</span>
+              <span class="Nobl-lp-faq-icon">+</span>
+            </button>
+            <div class="Nobl-lp-faq-answer">
+              <div class="Nobl-lp-faq-answer-content" style="color: {{ section.settings.answer_color }};">
+                {{ block.settings.answer }}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  function toggleFAQ(button) {
+    const faqItem = button.parentElement;
+    const answer = faqItem.querySelector('.Nobl-lp-faq-answer');
+    const icon = button.querySelector('.Nobl-lp-faq-icon');
+    const allFaqItems = document.querySelectorAll('.Nobl-lp-faq-item');
+    
+    // Close all other FAQ items
+    allFaqItems.forEach(item => {
+      if (item !== faqItem && item.classList.contains('active')) {
+        const otherAnswer = item.querySelector('.Nobl-lp-faq-answer');
+        const otherIcon = item.querySelector('.Nobl-lp-faq-icon');
+        item.classList.remove('active');
+        otherAnswer.style.height = '0px';
+        otherIcon.textContent = '+';
+      }
+    });
+    
+    // Toggle current FAQ item
+    if (faqItem.classList.contains('active')) {
+      // Close
+      faqItem.classList.remove('active');
+      answer.style.height = '0px';
+      icon.textContent = '+';
+    } else {
+      // Open
+      faqItem.classList.add('active');
+      const contentHeight = answer.scrollHeight;
+      answer.style.height = contentHeight + 'px';
+      icon.textContent = '−';
+    }
+  }
+  
+  // Initialize all FAQ heights
+  document.addEventListener('DOMContentLoaded', function() {
+    const allAnswers = document.querySelectorAll('.Nobl-lp-faq-answer');
+    allAnswers.forEach(answer => {
+      answer.style.height = '0px';
+    });
+  });
+  
+  // Close FAQ when clicking outside
+  document.addEventListener('click', function(event) {
+    if (!event.target.closest('.Nobl-lp-faq-item')) {
+      const allFaqItems = document.querySelectorAll('.Nobl-lp-faq-item.active');
+      allFaqItems.forEach(item => {
+        const answer = item.querySelector('.Nobl-lp-faq-answer');
+        const icon = item.querySelector('.Nobl-lp-faq-icon');
+        item.classList.remove('active');
+        answer.style.height = '0px';
+        icon.textContent = '+';
+      });
+    }
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Landing Page Custom FAQ",
+  "tag": "section",
+  "class": "Nobl-lp-faq-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Header"
+    },
+    {
+      "type": "text",
+      "id": "main_heading",
+      "label": "Main Heading",
+      "default": "Frequently Asked Questions"
+    },
+    {
+      "type": "textarea",
+      "id": "main_subheading",
+      "label": "Main Subheading",
+      "default": "Find answers to common questions about our products and services."
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Main Heading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Main Subheading Color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "question_color",
+      "label": "Question Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "answer_color",
+      "label": "Answer Color",
+      "default": "#666666"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "label": "Top Padding (px)",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "label": "Bottom Padding (px)",
+      "default": 80
+    }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "FAQ Item",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "What is your return policy?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer",
+          "default": "<p>We offer a 30-day return policy on all items. Items must be in original condition with tags attached.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Landing Page Custom FAQ",
+      "settings": {
+        "main_heading": "Frequently Asked Questions",
+        "main_subheading": "Find answers to common questions about our products and services."
+      },
+      "blocks": [
+        {
+          "type": "faq",
+          "settings": {
+            "question": "What is your return policy?",
+            "answer": "<p>We offer a 30-day return policy on all items. Items must be in original condition with tags attached.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "How long does shipping take?",
+            "answer": "<p>Standard shipping takes 3-5 business days. Express shipping options are available at checkout.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Do you ship internationally?",
+            "answer": "<p>Yes, we ship to over 50 countries worldwide. International shipping rates are calculated at checkout.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "What payment methods do you accept?",
+            "answer": "<p>We accept all major credit cards, PayPal, Apple Pay, and Google Pay.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "How can I track my order?",
+            "answer": "<p>Once your order ships, you'll receive a tracking number via email. You can track your package on our website or the carrier's site.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Do you offer customer support?",
+            "answer": "<p>Yes! Our customer support team is available 24/7 via email, phone, or live chat to help with any questions.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
